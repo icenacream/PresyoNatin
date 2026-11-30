@@ -8,6 +8,7 @@ import { useCatalogRequest } from '../hooks/useCatalogRequest.js';
 import { getCatalogOptions, getRecentUpdates } from '../services/catalogService.js';
 import { productUnit } from '../utils/format.js';
 import { BasketBuilder } from '../components/BasketBuilder.jsx';
+import { HomePriceOverview } from '../components/HomePriceOverview.jsx';
 
 export function HomePage() {
   const motionRef = useReveal();
@@ -31,6 +32,8 @@ export function HomePage() {
         )}</CatalogStatus>
         <p className="hero__note">{isDemoMode() ? 'Fictional local examples for design review.' : 'Compare approved observations. Check dates and package sizes before shopping.'}</p>
       </section>
+
+      <HomePriceOverview />
 
       <section className="basket-feature" aria-labelledby="basket-title">
         <div className="basket-feature__intro" data-motion="slide" data-stagger>

@@ -67,6 +67,32 @@ select:focus-visible {
 .hero-search .button { min-height: 2.85rem; }
 .hero .catalog-state { max-width: 50rem; margin: 2rem auto 0; }
 
+.home-price-overview { margin-block: 1rem 4rem; }
+.price-preview { padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--border); border-radius: 1rem; background: var(--surface); }
+.price-preview__demo { color: var(--accent-dark); font-size: .875rem; margin-bottom: 1.5rem; }
+.price-preview__heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+.price-preview__heading h3 { margin-bottom: .5rem; font-size: clamp(1.5rem, 3vw, 2rem); }
+.price-preview__heading p:last-child { margin-bottom: 0; }
+.price-preview__heading .text-link { display: inline-flex; align-items: center; min-height: 44px; }
+.price-preview__markets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+.price-preview__market { min-width: 0; padding: 1.25rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--page); overflow-wrap: anywhere; }
+.price-preview__market h4 { margin: 0 0 .5rem; font-size: 1rem; }
+.price-preview__market h4 a { text-decoration: none; }
+.price-preview__market h4 a:hover { text-decoration: underline; }
+.price-preview__market > p { font-size: .875rem; margin-bottom: 1.25rem; }
+.price-preview__note { margin: 1.25rem 0 0; font-size: .875rem; }
+.shopping-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.5rem; border: 1px solid var(--border); border-radius: 1rem; overflow: hidden; }
+.shopping-comparison > div { min-width: 0; padding: clamp(1.25rem, 3vw, 2rem); background: var(--surface); overflow-wrap: anywhere; }
+.shopping-comparison .shopping-comparison__after { background: #e9eddf; border-left: 1px solid var(--border); }
+.shopping-comparison h3 { margin-bottom: 1.5rem; font-size: clamp(1.2rem, 2.5vw, 1.5rem); }
+.shopping-comparison ul { display: grid; gap: 1rem; margin: 0; padding-left: 1.25rem; color: var(--muted); }
+.shopping-comparison__after li::marker { color: var(--accent-dark); }
+@media (max-width: 680px) {
+  .shopping-comparison { grid-template-columns: minmax(0, 1fr); }
+  .shopping-comparison .shopping-comparison__after { border-left: 0; border-top: 1px solid var(--border); }
+  .price-preview { overflow-wrap: anywhere; }
+}
+
 .section-heading { max-width: 46rem; margin-bottom: 2rem; }
 .section-heading h1 { margin-bottom: 1rem; font-size: clamp(2.5rem, 5vw, 4.4rem); }
 .section-heading h2 { margin-bottom: 0.8rem; font-size: clamp(2rem, 3.5vw, 3rem); }

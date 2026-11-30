@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getProductComparison, getRecentUpdates, searchProducts } from '../src/services/catalogService.js';
+import { getHomePriceOverview, getProductComparison, getRecentUpdates, searchProducts } from '../src/services/catalogService.js';
 import { demoMarkets, demoPriceReports, demoProducts } from '../src/fixtures/demoCatalog.js';
 import { isStaleReport, latestApprovedByPair, reportAgeDays } from '../src/utils/reportSelection.js';
 
@@ -9,6 +9,22 @@ test('public comparison excludes pending and rejected demo reports', async () =>
   assert.deepEqual(rows.map(({ report }) => report.priceCentavos), [5200, 5500, 5100]);
   const updates = await getRecentUpdates(10);
   assert.equal(updates.some(({ report }) => report.status !== 'approved'), false);
+});
+
+test('homepage preview uses one canonical item and latest approved market reports', async () => {
+  const overview = await getHomePriceOverview();
+  assert.ok(overview.product.active);
+  assert.ok(overview.markets.length > 0 && overview.markets.length <= 3);
+  assert.equal(overview.totalMarkets, demoMarkets.filter((market) => market.active).length);
+  for (const { market, report } of overview.markets) {
+    assert.ok(market.active);
+    if (!report) continue;
+    assert.equal(report.productId, overview.product.id);
+    assert.equal(report.marketId, market.id);
+    assert.equal(report.status, 'approved');
+    const eligible = demoPriceReports.filter((item) => item.status === 'approved' && item.productId === report.productId && item.marketId === market.id);
+    assert.ok(eligible.every((item) => item.observedAt <= report.observedAt));
+  }
 });
 
 test('sample reports use valid canonical references and integer centavos', () => {

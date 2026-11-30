@@ -129,3 +129,14 @@ export async function getRecentUpdates(limit = 5) {
     }))
     .filter((entry) => entry.product?.active && entry.market?.active);
 }
+
+// A compact homepage preview of the most recently published item's prices.
+// Reuses the same approved-report selection and bounded cache as product pages.
+export async function getHomePriceOverview() {
+  const [latest] = await getRecentUpdates(1);
+  if (!latest) return null;
+  const comparison = await getProductComparison(latest.product.id);
+  comparison.sort((left, right) => Number(!!right.report) - Number(!!left.report)
+    || left.market.name.localeCompare(right.market.name));
+  return { product: latest.product, markets: comparison.slice(0, 3), totalMarkets: comparison.length };
+}
