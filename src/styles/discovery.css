@@ -97,8 +97,8 @@ select:focus-visible {
 .how-section > h2 { margin-bottom: 2rem; text-align: center; font-size: clamp(2rem, 4vw, 3.2rem); }
 .home-grid h3 { margin-bottom: 0.7rem; font-size: 1.45rem; }
 
-.word-reveal span { display: inline-block; white-space: pre; transition: opacity 350ms ease, transform 350ms ease, filter 350ms ease; transition-delay: calc(var(--word-index) * 75ms); }
-.word-reveal[data-reveal='waiting'] span { opacity: 0; transform: translateY(0.35rem); filter: blur(2px); }
+.word-reveal .reveal-word { display: inline-block; }
+
 
 .contribute-section {
   display: flex;

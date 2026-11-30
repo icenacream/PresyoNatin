@@ -1,14 +1,13 @@
+import { Fragment } from 'react';
 import { useReveal } from '../hooks/useReveal.js';
 
-export function WordReveal({ text, id }) {
-  const ref = useReveal();
+export function WordReveal({ text, id, as: Heading = 'h2' }) {
+  const ref = useReveal(text);
   return (
-    <h2 id={id} className="word-reveal" aria-label={text} ref={ref}>
-      {text.split(' ').map((word, index) => (
-        <span key={`${word}-${index}`} aria-hidden="true" style={{ '--word-index': index }}>
-          {index > 0 ? ' ' : ''}{word}
-        </span>
+    <Heading id={id} tabIndex={-1} className="word-reveal" aria-label={text} ref={ref} data-motion="words">
+      {text.split(/(\s+)/).map((word, index) => (
+        <Fragment key={index}>{/^\s+$/.test(word) ? word : <span className="reveal-word" aria-hidden="true">{word}</span>}</Fragment>
       ))}
-    </h2>
+    </Heading>
   );
 }

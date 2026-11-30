@@ -25,6 +25,7 @@
   "dependencies": {
     "@iconify/react": "^6.0.4",
     "firebase": "^13.4.0",
+    "gsap": "^3.15.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^7.18.5"
