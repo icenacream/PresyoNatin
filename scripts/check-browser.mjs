@@ -92,6 +92,15 @@ try {
   }
   const email = `browser-${Date.now()}@example.test`;
   const password = 'Local-test-123!';
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    for (const route of ['/sign-in', '/create-account', '/reset-password']) await widthCheck(route, width);
+    if ([390, 1440].includes(width)) { await navigate('/sign-in', '!!document.querySelector("#email")'); await screen(`auth-sign-in-${width}`); }
+  }
+  await widthCheck('/sign-in', 320);
+  await evaluate('document.documentElement.style.fontSize = "200%"');
+  assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false);
+  await evaluate('document.documentElement.style.fontSize = ""');
+  pass('auth cards reflow across five widths and 320px with 200% text');
   await navigate('/create-account', '!!document.querySelector("#email")');
   await clickText('Create account');
   await waitFor('!!document.querySelector("#displayName-error")');

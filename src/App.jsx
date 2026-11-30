@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { RouteAccessibility } from './components/RouteAccessibility.jsx';
 import { BasketProvider } from './hooks/useBasketDraft.jsx';
-import { Route, Routes, Link } from 'react-router';
+import { Route, Routes, Link, useLocation } from 'react-router';
 import { DemoNotice } from './components/DemoNotice.jsx';
 const AdminPage = lazy(() => import('./pages/AdminPage.jsx').then((module) => ({ default: module.AdminPage })));
 import './styles/admin.css';
@@ -24,14 +24,16 @@ const AccountPage = lazy(() => import('./pages/AccountPage.jsx').then((module) =
 const SubmissionsPage = lazy(() => import('./pages/SubmissionsPage.jsx').then((module) => ({ default: module.SubmissionsPage })));
 
 export function App() {
+  const { pathname } = useLocation();
+  const authPage = ['/sign-in', '/create-account', '/reset-password'].includes(pathname);
   return (
-    <AccountProvider><BasketProvider><div className="page-background">
+    <AccountProvider><BasketProvider><div className={`page-background${authPage ? ' auth-background' : ''}`}>
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      <div className="site-shell">
+      <div className={`site-shell${authPage ? ' auth-shell' : ''}`}>
         <DemoNotice />
-        <SiteHeader />
+        {!authPage && <SiteHeader />}
         <RouteAccessibility />
-        <main id="main-content" tabIndex={-1}>
+        <main id="main-content" tabIndex={-1} className={authPage ? 'auth-main' : undefined}>
           <Suspense fallback={<p role="status">Loading page...</p>}><Routes>
             {['sign-in', 'create-account', 'reset-password', 'profile'].map((mode) => <Route key={mode} path={`/${mode}`} element={<AccountPage mode={mode} />} />)}
             <Route path="/submit" element={<SubmissionsPage create />} />
@@ -56,7 +58,7 @@ export function App() {
             } />
           </Routes></Suspense>
         </main>
-        <SiteFooter />
+        {!authPage && <SiteFooter />}
       </div>
     </div></BasketProvider></AccountProvider>
   );

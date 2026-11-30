@@ -9,6 +9,16 @@ import { accountErrorMessage } from '../utils/accountErrors.js';
 export function AccountPage({ mode }) {
   const { user } = useAccount();
   const title = { 'sign-in': 'Sign in', 'create-account': 'Create account', 'reset-password': 'Reset password', profile: 'My profile' }[mode];
+  if (mode !== 'profile') return <section className="auth-card" aria-labelledby="auth-title">
+    <Link className="auth-brand" to="/" aria-label="PresyoNatin home"><span className="auth-brand__mark" aria-hidden="true">P</span>PresyoNatin</Link>
+    <header className="auth-heading">
+      <p className="eyebrow">{mode === 'sign-in' ? 'Welcome back' : mode === 'create-account' ? 'Join your community' : 'A fresh start'}</p>
+      <h1 id="auth-title">{title}</h1>
+      <p>{mode === 'sign-in' ? 'Your next market trip starts here.' : mode === 'create-account' ? 'Share prices. Plan your shop with confidence.' : 'We’ll send a reset link to your email.'}</p>
+    </header>
+    <AccountGate><AccountForm key={`${mode}-${user?.uid}`} mode={mode} title={title} /></AccountGate>
+    <Link className="auth-back" to="/products">Continue browsing prices</Link>
+  </section>;
   return <section className="discovery-page account-page"><p className="eyebrow">Your account</p><h1>{title}</h1>
     <AccountGate requireUser={mode === 'profile'}><AccountForm key={`${mode}-${user?.uid}`} mode={mode} title={title} /></AccountGate>
   </section>;
@@ -61,8 +71,8 @@ function AccountForm({ mode, title }) {
     finally { setBusy(false); }
   }
   const attributes = (field) => ({ id: field, name: field, 'aria-invalid': !!errors[field], 'aria-describedby': errors[field] ? `${field}-error` : undefined });
-  return <div className="account-panel">
-    <p>{mode === 'profile' ? user?.email : 'Contribute price observations and track their review status.'}</p>
+  return <div className={mode === 'profile' ? 'account-panel' : 'auth-card__body'}>
+    {mode === 'profile' && <p>{user?.email}</p>}
     {error && <p className="form-notice" role="alert">{error}</p>}
     {message && <p className="form-notice" role="status">{message}</p>}
     {loading ? <p role="status">Loading your profile…</p> : <form noValidate onSubmit={submit} className="account-form">
@@ -75,6 +85,9 @@ function AccountForm({ mode, title }) {
     </form>}
     {mode === 'profile' && error && <button className="button" onClick={() => setAttempt(attempt + 1)}>Reload profile</button>}
     {user && <div className="account-links"><Link to="/profile">My profile</Link><Link to="/my-submissions">My submissions</Link><button className="button" disabled={busy} onClick={async () => { setBusy(true); try { await signOutAccount(); navigate('/sign-in'); } catch (failure) { setError(accountErrorMessage(failure)); } finally { setBusy(false); } }}>Sign out</button></div>}
-    <nav className="account-links" aria-label="Account help"><Link to="/sign-in">Sign in</Link><Link to="/create-account">Create account</Link><Link to="/reset-password">Reset password</Link></nav>
+    {mode === 'profile' ? <nav className="account-links" aria-label="Account help"><Link to="/reset-password">Reset password</Link></nav> : <nav className="auth-help" aria-label="Account help">
+      {mode === 'sign-in' && <Link className="auth-reset" to="/reset-password">Forgot password?</Link>}
+      <p>{mode === 'sign-in' ? <>New to PresyoNatin? <Link to="/create-account">Sign up</Link></> : <>Already have an account? <Link to="/sign-in">Sign in</Link></>}</p>
+    </nav>}
   </div>;
 }
