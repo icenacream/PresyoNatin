@@ -21,24 +21,26 @@ import './styles/discovery.css';
 import './styles/accounts.css';
 import { AccountProvider } from './hooks/useAccount.jsx';
 const AccountPage = lazy(() => import('./pages/AccountPage.jsx').then((module) => ({ default: module.AccountPage })));
-const SubmissionsPage = lazy(() => import('./pages/SubmissionsPage.jsx').then((module) => ({ default: module.SubmissionsPage })));
+const UserDashboard = lazy(() => import('./pages/UserDashboard.jsx').then((module) => ({ default: module.UserDashboard })));
 
 export function App() {
   const { pathname } = useLocation();
   const authPage = ['/sign-in', '/create-account', '/reset-password'].includes(pathname);
   const adminPage = pathname === '/admin' || pathname.startsWith('/admin/');
+  const userPage = ['/profile', '/my-submissions', '/submit'].includes(pathname);
   return (
-    <AccountProvider><BasketProvider><div className={`page-background${authPage ? ' auth-background' : ''}${adminPage ? ' admin-background' : ''}`}>
+    <AccountProvider><BasketProvider><div className={`page-background${authPage ? ' auth-background' : ''}${adminPage || userPage ? ' admin-background' : ''}`}>
       <a className="skip-link" href={adminPage ? '#admin-content' : '#main-content'}>Skip to main content</a>
-      <div className={`site-shell${authPage ? ' auth-shell' : ''}${adminPage ? ' admin-shell' : ''}`}>
+      <div className={`site-shell${authPage ? ' auth-shell' : ''}${adminPage || userPage ? ' admin-shell' : ''}`}>
         <DemoNotice />
-        {!authPage && !adminPage && <SiteHeader />}
+        {!authPage && !adminPage && !userPage && <SiteHeader />}
         <RouteAccessibility />
-        <main id="main-content" tabIndex={-1} className={authPage ? 'auth-main' : adminPage ? 'admin-main' : pathname === '/' ? 'home-main' : undefined}>
+        <main id="main-content" tabIndex={-1} className={authPage ? 'auth-main' : adminPage || userPage ? 'admin-main' : pathname === '/' ? 'home-main' : undefined}>
           <Suspense fallback={<p role="status">Loading page...</p>}><Routes>
-            {['sign-in', 'create-account', 'reset-password', 'profile'].map((mode) => <Route key={mode} path={`/${mode}`} element={<AccountPage mode={mode} />} />)}
-            <Route path="/submit" element={<SubmissionsPage create />} />
-            <Route path="/my-submissions" element={<SubmissionsPage />} />
+            {['sign-in', 'create-account', 'reset-password'].map((mode) => <Route key={mode} path={`/${mode}`} element={<AccountPage mode={mode} />} />)}
+            <Route path="/profile" element={<UserDashboard area="profile" />} />
+            <Route path="/submit" element={<UserDashboard area="submit" />} />
+            <Route path="/my-submissions" element={<UserDashboard area="submissions" />} />
             <Route path="/" element={<HomePage />} />
             <Route path="/basket" element={<BasketPage />} />
             <Route path="/products" element={<ProductsPage />} />
@@ -59,7 +61,7 @@ export function App() {
             } />
           </Routes></Suspense>
         </main>
-        {!authPage && !adminPage && <SiteFooter />}
+        {!authPage && !adminPage && !userPage && <SiteFooter />}
       </div>
     </div></BasketProvider></AccountProvider>
   );

@@ -119,13 +119,30 @@ try {
   await waitFor('!!document.querySelector("#price-error")'); assert.equal(await evaluate('document.activeElement.id'), 'price');
   await fill('#price', '53.25'); await clickText('Submit for review'); await waitFor('document.body.innerText.includes("Your report was submitted")');
   await navigate('/my-submissions', 'document.body.innerText.includes("Status: pending")'); pass('submission errors, success, and pending history');
+
+  await widthCheck('/my-submissions', 1440);
+  await waitFor('!!document.querySelector(".user-report")');
+  await evaluate('document.querySelector(".user-report").click()');
+  await waitFor('!!document.querySelector(".user-detail-card")');
+  assert.equal(await evaluate('document.querySelector(".user-detail-card").innerText.includes("Status: pending")'), true);
+  assert.equal(await evaluate('document.activeElement.id'), 'detail-title');
+  assert.equal(await evaluate('document.querySelector(".user-sidebar").getBoundingClientRect().right <= document.querySelector(".user-feed").getBoundingClientRect().left && document.querySelector(".user-feed").getBoundingClientRect().right <= document.querySelector(".user-detail").getBoundingClientRect().left'), true);
+  await screen('user-dashboard-1440');
+  await widthCheck('/my-submissions', 390);
+  await evaluate('document.querySelector(".user-report").click()');
+  await waitFor('getComputedStyle(document.querySelector(".user-feed")).display === "none"');
+  await screen('user-dashboard-detail-390');
+  await clickText('Back to reports');
+  await waitFor('getComputedStyle(document.querySelector(".user-feed")).display !== "none"');
+  await screen('user-dashboard-list-390');
+  pass('user dashboard three panes, report selection, detail focus, and phone back-to-list');
   await navigate('/admin', 'document.body.innerText.includes("Administrator access required")'); pass('member blocked from admin UI');
   await setEmulatorAdmin(email, true, 'demo-presyonatin-tests');
   await navigate('/profile', '!!document.querySelector("#displayName")'); await clickText('Sign out'); await waitFor('location.pathname === "/sign-in" && !!document.querySelector("#email")');
-  await fill('#email', email); await fill('#password', password); await clickText('Sign in'); await waitFor('location.pathname === "/profile" && document.querySelector(".site-nav__account")?.innerText.includes("Admin")');
+  await fill('#email', email); await fill('#password', password); await clickText('Sign in'); await waitFor('location.pathname === "/profile" && document.querySelector(".user-nav")?.innerText.includes("Admin")');
   await navigate('/admin/reports', 'document.body.innerText.includes("Another administrator must review")'); pass('admin claim refresh and own-report review blocked');
   for (const width of [360, 390, 768, 1024, 1440]) {
-    for (const route of ['/', '/products', '/markets', '/basket', '/submit', '/profile', '/admin', '/admin/reports', '/admin/products', '/admin/markets']) await widthCheck(route, width);
+    for (const route of ['/', '/products', '/markets', '/basket', '/submit', '/profile', '/my-submissions', '/admin', '/admin/reports', '/admin/products', '/admin/markets']) await widthCheck(route, width);
     pass(`no horizontal overflow across 10 routes at ${width}px`);
   }
   await widthCheck('/admin', 1440); await screen('admin-overview-1440');

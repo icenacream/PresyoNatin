@@ -52,7 +52,7 @@ export function SiteHeader() {
 
   const homePage = location.pathname === '/';
   const transparent = homePage && !scrolled && !menuOpen;
-  const actionClass = `button button--small${homePage ? ' button--primary' : ''}`;
+  const actionClass = 'button button--small button--primary';
 
   // Closing the menu on link activation keeps phone navigation predictable.
   function closeMenu() {
@@ -60,7 +60,7 @@ export function SiteHeader() {
   }
 
   return (
-    <header ref={header} className={`site-header${homePage ? ' site-header--home' : ''}${transparent ? ' site-header--transparent' : ''}`} onKeyDown={(event) => { if (event.key === 'Escape' && menuOpen) { setMenuOpen(false); toggle.current?.focus(); } }}>
+    <header ref={header} className={`site-header${transparent ? ' site-header--transparent' : ''}`} onKeyDown={(event) => { if (event.key === 'Escape' && menuOpen) { setMenuOpen(false); toggle.current?.focus(); } }}>
       <div className="site-header__row">
         <Link className="brand" to="/" onClick={closeMenu} aria-label="PresyoNatin home">
           <span className="brand__mark" aria-hidden="true">P</span>
@@ -100,7 +100,6 @@ export function SiteHeader() {
           </div>
         </nav>
       </div>
-      {!homePage && <span className="site-header__route" aria-hidden="true">Plan your market visit</span>}
     </header>
   );
 }

@@ -61,20 +61,20 @@
   box-shadow: none;
 }
 
-.site-header--home { padding-block: 1.15rem; }
-.site-header--home .site-nav__account { flex-shrink: 0; }
-.site-header--home .site-nav__account .text-link {
+.site-header { padding-block: 1.15rem; }
+.site-header .site-nav__account { flex-shrink: 0; }
+.site-header .site-nav__account .text-link {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
   font-size: .9rem;
   text-decoration: none;
 }
-.site-header--home .site-nav__account .button { min-height: 44px; }
+.site-header .site-nav__account .button { min-height: 44px; }
 
 @media (min-width: 861px) {
-  .site-header--home .site-nav__primary { flex: 1; justify-content: center; }
-  .site-header--home .site-nav__account { margin-left: auto; }
+  .site-header .site-nav__primary { flex: 1; justify-content: center; }
+  .site-header .site-nav__account { margin-left: auto; }
 }
 
 .home-main {

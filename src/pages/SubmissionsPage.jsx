@@ -8,14 +8,15 @@ import { productUnit, formatPeso } from '../utils/format.js';
 import { validateSubmission } from '../utils/submissionValidation.js';
 import { accountErrorMessage } from '../utils/accountErrors.js';
 
-export function SubmissionsPage({ create = false }) {
+export function SubmissionsPage({ create = false, embedded = false, onSubmitted }) {
   const { user } = useAccount();
+  if (embedded) return <AccountGate requireUser><SubmissionContent key={user?.uid} create={create} onSubmitted={onSubmitted} /></AccountGate>;
   return <section className="discovery-page account-page"><p className="eyebrow">Community contribution</p><h1>{create ? 'Submit a price' : 'My submissions'}</h1>
     <AccountGate requireUser><SubmissionContent key={`${user?.uid}-${create}`} create={create} /></AccountGate>
   </section>;
 }
 
-function SubmissionContent({ create }) {
+function SubmissionContent({ create, onSubmitted }) {
   const [options, setOptions] = useState({ products: [], markets: [] });
   const [result, setResult] = useState({ items: [], cursor: null, hasMore: false });
   const [error, setError] = useState('');
@@ -43,6 +44,7 @@ function SubmissionContent({ create }) {
     setBusy(true);
     try {
       await submitPrice(fields);
+      onSubmitted?.();
       setMessage('Your report was submitted for review. It will not appear publicly until approved.');
       form.reset();
     } catch (failure) { setError(accountErrorMessage(failure)); }
