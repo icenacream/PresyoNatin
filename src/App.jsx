@@ -1,0 +1,63 @@
+import { lazy, Suspense } from 'react';
+import { RouteAccessibility } from './components/RouteAccessibility.jsx';
+import { BasketProvider } from './hooks/useBasketDraft.jsx';
+import { Route, Routes, Link } from 'react-router';
+import { DemoNotice } from './components/DemoNotice.jsx';
+const AdminPage = lazy(() => import('./pages/AdminPage.jsx').then((module) => ({ default: module.AdminPage })));
+import './styles/admin.css';
+import { SiteFooter } from './components/SiteFooter.jsx';
+import { SiteHeader } from './components/SiteHeader.jsx';
+import { HomePage } from './pages/HomePage.jsx';
+const BrandSpecimenPage = import.meta.env.DEV
+  ? lazy(() => import('./pages/BrandSpecimenPage.jsx').then((module) => ({ default: module.BrandSpecimenPage })))
+  : null;
+import { ProductsPage } from './pages/ProductsPage.jsx';
+import { ProductDetailsPage } from './pages/ProductDetailsPage.jsx';
+import { MarketsPage } from './pages/MarketsPage.jsx';
+import { MarketDetailsPage } from './pages/MarketDetailsPage.jsx';
+import { AboutPage } from './pages/AboutPage.jsx';
+import { BasketPage } from './pages/BasketPage.jsx';
+import './styles/discovery.css';
+import './styles/accounts.css';
+import { AccountProvider } from './hooks/useAccount.jsx';
+const AccountPage = lazy(() => import('./pages/AccountPage.jsx').then((module) => ({ default: module.AccountPage })));
+const SubmissionsPage = lazy(() => import('./pages/SubmissionsPage.jsx').then((module) => ({ default: module.SubmissionsPage })));
+
+export function App() {
+  return (
+    <AccountProvider><BasketProvider><div className="page-background">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
+      <div className="site-shell">
+        <DemoNotice />
+        <SiteHeader />
+        <RouteAccessibility />
+        <main id="main-content" tabIndex={-1}>
+          <Suspense fallback={<p role="status">Loading page...</p>}><Routes>
+            {['sign-in', 'create-account', 'reset-password', 'profile'].map((mode) => <Route key={mode} path={`/${mode}`} element={<AccountPage mode={mode} />} />)}
+            <Route path="/submit" element={<SubmissionsPage create />} />
+            <Route path="/my-submissions" element={<SubmissionsPage />} />
+            <Route path="/" element={<HomePage />} />
+            <Route path="/basket" element={<BasketPage />} />
+            <Route path="/products" element={<ProductsPage />} />
+            <Route path="/products/:productId" element={<ProductDetailsPage />} />
+            <Route path="/markets" element={<MarketsPage />} />
+            <Route path="/markets/:marketId" element={<MarketDetailsPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/admin" element={<AdminPage />} />
+            {['reports', 'products', 'markets'].map((area) => <Route key={area} path={`/admin/${area}`} element={<AdminPage area={area} />} />)}
+            {import.meta.env.DEV && <Route path="/__dev/brand-specimen" element={<BrandSpecimenPage />} />}
+            <Route path="*" element={
+              <section className="page-placeholder" aria-labelledby="page-title">
+                <p className="eyebrow">Page not found</p>
+                <h1 id="page-title">We could not find that page.</h1>
+                <p className="page-placeholder__description">The address may have changed. You can return to the home page and try again.</p>
+                <Link className="button" to="/">Go to home</Link>
+              </section>
+            } />
+          </Routes></Suspense>
+        </main>
+        <SiteFooter />
+      </div>
+    </div></BasketProvider></AccountProvider>
+  );
+}

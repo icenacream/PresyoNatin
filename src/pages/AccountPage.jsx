@@ -1,0 +1,80 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import { createAccount, signIn, resetPassword, readProfile, saveProfile, signOutAccount } from '../services/accountService.js';
+import { useAccount } from '../hooks/useAccount.jsx';
+import { AccountGate } from '../components/AccountGate.jsx';
+import { FormField } from '../components/FormField.jsx';
+import { accountErrorMessage } from '../utils/accountErrors.js';
+
+export function AccountPage({ mode }) {
+  const { user } = useAccount();
+  const title = { 'sign-in': 'Sign in', 'create-account': 'Create account', 'reset-password': 'Reset password', profile: 'My profile' }[mode];
+  return <section className="discovery-page account-page"><p className="eyebrow">Your account</p><h1>{title}</h1>
+    <AccountGate requireUser={mode === 'profile'}><AccountForm key={`${mode}-${user?.uid}`} mode={mode} title={title} /></AccountGate>
+  </section>;
+}
+
+function AccountForm({ mode, title }) {
+  const { user } = useAccount();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(mode === 'profile');
+  const [error, setError] = useState('');
+  const [errors, setErrors] = useState({});
+  const [message, setMessage] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (mode !== 'profile') return;
+    let active = true;
+    setLoading(true); setError('');
+    readProfile().then((profile) => { if (active) setName(profile?.displayName || ''); })
+      .catch((failure) => { if (active) setError(accountErrorMessage(failure)); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [mode, user?.uid, attempt]);
+  async function submit(event) {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    const nextErrors = {};
+    if (['profile', 'create-account'].includes(mode) && !name.trim()) nextErrors.displayName = 'Enter a display name.';
+    if (mode !== 'profile' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email || '')) nextErrors.email = 'Enter a valid email address.';
+    if (['sign-in', 'create-account'].includes(mode) && !fields.password) nextErrors.password = 'Enter your password.';
+    else if (mode === 'create-account' && fields.password.length < 8) nextErrors.password = 'Use at least 8 characters.';
+    setErrors(nextErrors); setError(''); setMessage('');
+    if (Object.keys(nextErrors).length) { document.getElementById(Object.keys(nextErrors)[0])?.focus(); return; }
+    setBusy(true);
+    try {
+      if (mode === 'sign-in') {
+        await signIn(fields.email, fields.password);
+        const destination = params.get('next');
+        navigate(['/submit', '/my-submissions', '/profile', '/admin', '/admin/reports', '/admin/products', '/admin/markets'].includes(destination) ? destination : '/profile');
+      }
+      if (mode === 'create-account') { await createAccount(fields.email, fields.password, name); navigate('/profile'); }
+      if (mode === 'reset-password') {
+        try { await resetPassword(fields.email); } catch (failure) { if (failure.code !== 'auth/user-not-found') throw failure; }
+        setMessage('If an account can receive a reset email, check its inbox for instructions.');
+      }
+      if (mode === 'profile') { await saveProfile(name); setMessage('Profile saved.'); }
+    } catch (failure) { setError(accountErrorMessage(failure)); }
+    finally { setBusy(false); }
+  }
+  const attributes = (field) => ({ id: field, name: field, 'aria-invalid': !!errors[field], 'aria-describedby': errors[field] ? `${field}-error` : undefined });
+  return <div className="account-panel">
+    <p>{mode === 'profile' ? user?.email : 'Contribute price observations and track their review status.'}</p>
+    {error && <p className="form-notice" role="alert">{error}</p>}
+    {message && <p className="form-notice" role="status">{message}</p>}
+    {loading ? <p role="status">Loading your profile…</p> : <form noValidate onSubmit={submit} className="account-form">
+      <fieldset disabled={busy}><legend className="sr-only">{title}</legend>
+        {['profile', 'create-account'].includes(mode) && <FormField name="displayName" label="Display name" error={errors.displayName}><input {...attributes('displayName')} required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} autoComplete="nickname" /></FormField>}
+        {mode !== 'profile' && <FormField name="email" label="Email" error={errors.email}><input {...attributes('email')} type="email" required autoComplete="email" /></FormField>}
+        {['sign-in', 'create-account'].includes(mode) && <FormField name="password" label={mode === 'create-account' ? 'Password (at least 8 characters)' : 'Password'} error={errors.password}><input {...attributes('password')} type="password" required autoComplete={mode === 'create-account' ? 'new-password' : 'current-password'} /></FormField>}
+        <button className="button button--primary" disabled={busy}>{busy ? 'Please wait…' : mode === 'profile' ? 'Save profile' : title}</button>
+      </fieldset>
+    </form>}
+    {mode === 'profile' && error && <button className="button" onClick={() => setAttempt(attempt + 1)}>Reload profile</button>}
+    {user && <div className="account-links"><Link to="/profile">My profile</Link><Link to="/my-submissions">My submissions</Link><button className="button" disabled={busy} onClick={async () => { setBusy(true); try { await signOutAccount(); navigate('/sign-in'); } catch (failure) { setError(accountErrorMessage(failure)); } finally { setBusy(false); } }}>Sign out</button></div>}
+    <nav className="account-links" aria-label="Account help"><Link to="/sign-in">Sign in</Link><Link to="/create-account">Create account</Link><Link to="/reset-password">Reset password</Link></nav>
+  </div>;
+}

@@ -1,0 +1,67 @@
+import { readFileSync } from 'node:fs';
+import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import { doc, setDoc, getDoc, getDocs, collection, updateDoc, deleteDoc, writeBatch, serverTimestamp, Timestamp } from 'firebase/firestore';
+import assert from 'node:assert/strict';
+
+const environment = await initializeTestEnvironment({ projectId: 'demo-presyonatin-tests', firestore: { host: '127.0.0.1', port: 8180, rules: readFileSync('firestore.rules', 'utf8') } });
+try {
+  await environment.clearFirestore();
+  const admin = environment.authenticatedContext('moderator', { admin: true }).firestore();
+  const member = environment.authenticatedContext('member').firestore();
+  const selfAdmin = environment.authenticatedContext('member', { admin: true }).firestore();
+  const visitor = environment.unauthenticatedContext().firestore();
+  const report = { productId: 'rice', marketId: 'market', priceCentavos: 5250, quantity: 1, unit: 'package', observedAt: Timestamp.fromMillis(Date.now() - 60000), submittedAt: serverTimestamp(), submitterUid: 'member', status: 'pending', notes: 'private note' };
+  const product = { name: 'Rice', category: 'Rice', variety: 'Well milled', brand: '', packageQuantity: 1, packageUnit: 'kg', keywords: [], active: true, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
+  const market = { name: 'Test market', region: 'NCR', province: 'Metro Manila', cityMunicipality: 'Manila', description: '', active: true, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(admin, 'products/rice'), product));
+  await assertSucceeds(setDoc(doc(admin, 'markets/market'), market));
+  await assertFails(setDoc(doc(member, 'products/fake'), product));
+  await assertFails(setDoc(doc(admin, 'products/bad'), { ...product, packageQuantity: -1 }));
+  await assertFails(updateDoc(doc(admin, 'products/rice'), { packageQuantity: 2, updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(admin, 'markets/market'), { cityMunicipality: 'Different', updatedAt: serverTimestamp() }));
+  await assertFails(deleteDoc(doc(admin, 'products/rice')));
+  await assertFails(updateDoc(doc(admin, 'products/rice'), { keywords: [{ invalid: true }], updatedAt: serverTimestamp() }));
+  await assertSucceeds(setDoc(doc(member, 'priceReports/report'), report));
+  await assertSucceeds(getDocs(collection(admin, 'priceReports')));
+  await assertFails(getDoc(doc(admin, 'users/member')));
+  await assertFails(getDocs(collection(member, 'priceReports')));
+  function approval(db, extraPublic = {}, extraPrivate = {}, id = 'report', actor = 'moderator') {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'priceReports', id), { status: 'approved', reviewerUid: actor, reviewedAt: serverTimestamp(), rejectionReason: '', ...extraPrivate });
+    batch.set(doc(db, 'publicPriceReports', id), { productId: 'rice', marketId: 'market', priceCentavos: 5250, quantity: 1, unit: 'package', observedAt: report.observedAt, sourceReportId: id, publishedAt: serverTimestamp(), ...extraPublic });
+    return batch.commit();
+  }
+  await assertFails(updateDoc(doc(admin, 'priceReports/report'), { status: 'approved', reviewerUid: 'moderator', reviewedAt: serverTimestamp(), rejectionReason: '' }));
+  await assertFails(approval(member));
+  await assertFails(approval(selfAdmin, {}, {}, 'report', 'member'));
+  await assertFails(approval(admin, { notes: 'leaked' }));
+  await assertFails(approval(admin, { submitterUid: 'member' }));
+  await assertFails(approval(admin, { priceCentavos: 1 }));
+  await assertFails(approval(admin, { sourceReportId: 'different' }));
+  await assertFails(approval(admin, {}, { notes: 'tampered' }));
+  await assertFails(approval(admin, {}, { reviewerUid: 'forged' }));
+  await assertSucceeds(approval(admin));
+  const published = (await assertSucceeds(getDoc(doc(visitor, 'publicPriceReports/report')))).data();
+  assert.equal(published.priceCentavos, 5250);
+  assert.equal(published.notes, undefined);
+  assert.equal(published.submitterUid, undefined);
+  await assertFails(updateDoc(doc(admin, 'publicPriceReports/report'), { priceCentavos: 1 }));
+  await assertFails(deleteDoc(doc(admin, 'publicPriceReports/report')));
+  await assertFails(updateDoc(doc(admin, 'priceReports/report'), { status: 'rejected', reviewerUid: 'moderator', reviewedAt: serverTimestamp(), rejectionReason: 'Correction' }));
+  const withdrawal = writeBatch(admin);
+  withdrawal.update(doc(admin, 'priceReports/report'), { status: 'rejected', reviewerUid: 'moderator', reviewedAt: serverTimestamp(), rejectionReason: 'Incorrect observation' });
+  withdrawal.delete(doc(admin, 'publicPriceReports/report'));
+  await assertSucceeds(withdrawal.commit());
+  assert.equal((await getDoc(doc(visitor, 'publicPriceReports/report'))).exists(), false);
+  await assertFails(approval(admin));
+  await assertSucceeds(setDoc(doc(member, 'priceReports/inactive'), report));
+  await assertSucceeds(updateDoc(doc(admin, 'products/rice'), { active: false, updatedAt: serverTimestamp() }));
+  await assertFails(approval(admin, {}, {}, 'inactive'));
+  await assertFails(getDoc(doc(visitor, 'products/rice')));
+  await assertSucceeds(getDoc(doc(admin, 'products/rice')));
+  await assertFails(setDoc(doc(member, 'priceReports/new-inactive'), report));
+  await assertFails(updateDoc(doc(admin, 'priceReports/inactive'), { status: 'rejected', reviewerUid: 'moderator', reviewedAt: serverTimestamp(), rejectionReason: '' }));
+  await assertSucceeds(updateDoc(doc(admin, 'priceReports/inactive'), { status: 'rejected', reviewerUid: 'moderator', reviewedAt: serverTimestamp(), rejectionReason: 'Product inactive' }));
+  await assertFails(setDoc(doc(member, 'users/member'), { displayName: 'Member', createdAt: serverTimestamp(), updatedAt: serverTimestamp(), admin: true }));
+  console.log('PASS: admin catalog management, immutable identities, private profile isolation, no self-review, atomic publication/withdrawal, sanitized public fields, inactive catalog denial, and immutable closed reports.');
+} finally { await environment.cleanup(); }

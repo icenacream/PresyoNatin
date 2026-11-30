@@ -1,0 +1,36 @@
+# Dependencies and generated output
+/node_modules/
+/dist/
+/coverage/
+/.npm-cache/
+/.local-tools/
+/.qa/
+/.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+npm-debug.log*
+*.log
+*.bak
+*.backup
+*.tmp
+*.swp
+*~
+/tmp/
+/temp/
+/backups/
+
+# Local environment values; keep placeholder examples
+/.env*
+!/.env.example
+!/.env.emulator.example
+
+# Credential files if accidentally placed under this project
+**/service-account*.json
+**/*-firebase-adminsdk-*.json
+**/*.pem
+**/*.p12
+
+# Local documentation and agent instructions
+/AGENTS.md
+/docs/

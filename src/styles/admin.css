@@ -1,0 +1,13 @@
+﻿.admin-nav { margin-block: 1rem 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
+.admin-nav [aria-current="page"] { font-weight: 750; text-decoration-thickness: 3px; }
+.admin-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 1rem; }
+.admin-counts > div { padding: 1.5rem; border: 1px solid var(--border); border-radius: .8rem; background: var(--surface); }
+.admin-counts dt { text-transform: capitalize; }
+.admin-counts dd { margin: .5rem 0 0; font-size: 2rem; font-weight: 700; }
+.admin-filter { max-width: 20rem; }
+.admin-report dl { display: grid; grid-template-columns: minmax(5rem, 1fr) minmax(0, 3fr); gap: .4rem 1rem; }
+.admin-report dd { margin: 0; overflow-wrap: anywhere; }
+.admin-page .catalog-card { overflow-wrap: anywhere; }
+.admin-editor { margin-block: 1.5rem; }
+.admin-page .submission-list { margin-top: 1.5rem; }
+@media (max-width: 390px) { .admin-report dl { grid-template-columns: 1fr; } .admin-report dd { margin-bottom: .6rem; } }

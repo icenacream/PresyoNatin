@@ -1,0 +1,124 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+    function admin() { return request.auth != null && request.auth.token.get('admin', false) == true; }
+    function text(value, maximum) { return value is string && value.size() > 0 && value.size() <= maximum; }
+    function validProfile(d) {
+      return d.keys().hasOnly(['displayName', 'createdAt', 'updatedAt'])
+        && text(d.displayName, 60) && d.createdAt is timestamp && d.updatedAt == request.time;
+    }
+    function keywordAt(words, index) { return words.size() <= index || (words[index] is string && words[index].size() <= 100); }
+    function validKeywords(words) {
+      return words is list && words.size() <= 10
+        && keywordAt(words, 0) && keywordAt(words, 1) && keywordAt(words, 2) && keywordAt(words, 3) && keywordAt(words, 4)
+        && keywordAt(words, 5) && keywordAt(words, 6) && keywordAt(words, 7) && keywordAt(words, 8) && keywordAt(words, 9);
+    }
+    function validProduct(d) {
+      return d.keys().hasOnly(['name','category','variety','brand','packageQuantity','packageUnit','keywords','active','createdAt','updatedAt'])
+        && text(d.name, 100) && text(d.category, 60) && text(d.variety, 100)
+        && (d.brand == null || (d.brand is string && d.brand.size() <= 100))
+        && d.packageQuantity is number && d.packageQuantity > 0 && d.packageQuantity <= 100000
+        && d.packageUnit in ['g','kg','ml','l','L','pcs']
+        && validKeywords(d.keywords)
+        && d.active is bool && d.createdAt is timestamp && d.updatedAt == request.time;
+    }
+    function validMarket(d) {
+      return d.keys().hasOnly(['name','region','province','cityMunicipality','description','active','createdAt','updatedAt'])
+        && text(d.name, 100) && text(d.region, 100) && text(d.province, 100) && text(d.cityMunicipality, 100)
+        && d.description is string && d.description.size() <= 500
+        && d.active is bool && d.createdAt is timestamp && d.updatedAt == request.time;
+    }
+    function matchesProjection(p, r, id) {
+      return p.keys().hasOnly(['productId','marketId','priceCentavos','quantity','unit','observedAt','publishedAt','sourceReportId'])
+        && p.productId == r.productId && p.marketId == r.marketId && p.priceCentavos == r.priceCentavos
+        && p.quantity == r.quantity && p.unit == r.unit && p.observedAt == r.observedAt
+        && p.sourceReportId == id && p.publishedAt == r.reviewedAt;
+    }
+    match /users/{uid} {
+      allow read: if owner(uid);
+      allow create: if owner(uid) && validProfile(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if owner(uid) && validProfile(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
+    }
+    match /products/{id} {
+      allow read: if admin() || resource.data.active == true;
+      allow create: if admin() && validProduct(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if admin() && validProduct(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['category','keywords','active','createdAt','updatedAt'])
+        && request.resource.data.createdAt == resource.data.get('createdAt', request.time);
+    }
+    match /markets/{id} {
+      allow read: if admin() || resource.data.active == true;
+      allow create: if admin() && validMarket(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if admin() && validMarket(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['description','active','createdAt','updatedAt'])
+        && request.resource.data.createdAt == resource.data.get('createdAt', request.time);
+    }
+    match /publicPriceReports/{id} {
+      allow read: if true;
+      allow create, update: if admin()
+        && get(/databases/$(database)/documents/priceReports/$(id)).data.status == 'pending'
+        && getAfter(/databases/$(database)/documents/priceReports/$(id)).data.status == 'approved'
+        && getAfter(/databases/$(database)/documents/priceReports/$(id)).data.reviewerUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/priceReports/$(id)).data.submitterUid != request.auth.uid
+        && getAfter(/databases/$(database)/documents/priceReports/$(id)).data.reviewedAt == request.time
+        && matchesProjection(request.resource.data, getAfter(/databases/$(database)/documents/priceReports/$(id)).data, id);
+      allow delete: if admin()
+        && getAfter(/databases/$(database)/documents/priceReports/$(id)).data.status == 'rejected'
+        && getAfter(/databases/$(database)/documents/priceReports/$(id)).data.reviewerUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/priceReports/$(id)).data.submitterUid != request.auth.uid
+        && getAfter(/databases/$(database)/documents/priceReports/$(id)).data.reviewedAt == request.time;
+    }
+    match /priceReports/{id} {
+      allow read: if admin() || owner(resource.data.submitterUid);
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['productId','marketId','priceCentavos','quantity','unit','observedAt','submittedAt','submitterUid','status','notes'])
+        && request.resource.data.submitterUid == request.auth.uid && request.resource.data.status == 'pending'
+        && request.resource.data.productId is string && request.resource.data.marketId is string
+        && get(/databases/$(database)/documents/products/$(request.resource.data.productId)).data.active == true
+        && get(/databases/$(database)/documents/markets/$(request.resource.data.marketId)).data.active == true
+        && request.resource.data.priceCentavos is int && request.resource.data.priceCentavos > 0 && request.resource.data.priceCentavos <= 10000000
+        && request.resource.data.quantity == 1 && request.resource.data.unit == 'package'
+        && request.resource.data.observedAt is timestamp && request.resource.data.observedAt <= request.time
+        && request.resource.data.submittedAt == request.time
+        && request.resource.data.notes is string && request.resource.data.notes.size() <= 300;
+      allow update: if admin() && resource.data.submitterUid != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','reviewerUid','rejectionReason'])
+        && request.resource.data.reviewedAt == request.time && request.resource.data.reviewerUid == request.auth.uid
+        && request.resource.data.rejectionReason is string && request.resource.data.rejectionReason.size() <= 300
+        && ((resource.data.status == 'pending' && request.resource.data.status == 'approved'
+          && request.resource.data.rejectionReason == ''
+          && get(/databases/$(database)/documents/products/$(resource.data.productId)).data.active == true
+          && get(/databases/$(database)/documents/markets/$(resource.data.marketId)).data.active == true
+          && matchesProjection(getAfter(/databases/$(database)/documents/publicPriceReports/$(id)).data, request.resource.data, id))
+        || (resource.data.status in ['pending','approved'] && request.resource.data.status == 'rejected'
+          && request.resource.data.rejectionReason.size() > 0
+          && !existsAfter(/databases/$(database)/documents/publicPriceReports/$(id))));
+    }
+    function basketKeyAt(keys, index) {
+      return keys.size() <= index || keys[index].matches('^[A-Za-z0-9_-]{1,128}$');
+    }
+    function basketMarketAt(markets, index) {
+      return markets.size() <= index || (markets[index] is string && markets[index].matches('^[A-Za-z0-9_-]{1,128}$'));
+    }
+    function validBasket(d, uid) {
+      let itemKeys = d.items.keys();
+      return d.keys().hasOnly(['ownerUid','items','preferredMarketIds','revision','updatedAt'])
+        && d.ownerUid == uid && d.items is map && d.items.size() <= 20
+        && d.items.values().toSet().hasOnly([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99])
+        && d.preferredMarketIds is list && d.preferredMarketIds.size() <= 10
+        && d.preferredMarketIds.toSet().size() == d.preferredMarketIds.size()
+        && d.revision is int && d.revision >= 1 && d.updatedAt == request.time
+        && basketKeyAt(itemKeys, 0) && basketKeyAt(itemKeys, 1) && basketKeyAt(itemKeys, 2) && basketKeyAt(itemKeys, 3) && basketKeyAt(itemKeys, 4) && basketKeyAt(itemKeys, 5) && basketKeyAt(itemKeys, 6) && basketKeyAt(itemKeys, 7) && basketKeyAt(itemKeys, 8) && basketKeyAt(itemKeys, 9) && basketKeyAt(itemKeys, 10) && basketKeyAt(itemKeys, 11) && basketKeyAt(itemKeys, 12) && basketKeyAt(itemKeys, 13) && basketKeyAt(itemKeys, 14) && basketKeyAt(itemKeys, 15) && basketKeyAt(itemKeys, 16) && basketKeyAt(itemKeys, 17) && basketKeyAt(itemKeys, 18) && basketKeyAt(itemKeys, 19)
+        && basketMarketAt(d.preferredMarketIds, 0) && basketMarketAt(d.preferredMarketIds, 1) && basketMarketAt(d.preferredMarketIds, 2) && basketMarketAt(d.preferredMarketIds, 3) && basketMarketAt(d.preferredMarketIds, 4) && basketMarketAt(d.preferredMarketIds, 5) && basketMarketAt(d.preferredMarketIds, 6) && basketMarketAt(d.preferredMarketIds, 7) && basketMarketAt(d.preferredMarketIds, 8) && basketMarketAt(d.preferredMarketIds, 9);
+    }
+    match /savedBaskets/{uid} {
+      allow read: if owner(uid);
+      allow create: if owner(uid) && validBasket(request.resource.data, uid) && request.resource.data.revision == 1;
+      allow update: if owner(uid) && validBasket(request.resource.data, uid)
+        && request.resource.data.revision == resource.data.revision + 1;
+    }
+    // No client deletion of canonical records, report history, or saved-basket versions.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

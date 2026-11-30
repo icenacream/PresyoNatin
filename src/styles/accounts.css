@@ -1,0 +1,14 @@
+﻿.account-page { max-width: 60rem; margin-inline: auto; }
+.account-panel { max-width: 42rem; padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--border); border-radius: 1rem; background: var(--surface); overflow-wrap: anywhere; }
+.account-form fieldset { min-width: 0; border: 0; padding: 0; margin: 0; display: grid; gap: 1.2rem; }
+.account-form .button { justify-self: start; }
+.account-form input, .account-form select, .account-form textarea { max-width: 100%; min-width: 0; }
+.account-form textarea { width: 100%; padding: .75rem; border: 1px solid #9f9788; border-radius: .45rem; background: #fffdf8; color: var(--text); resize: vertical; }
+.field-error { color: #8b3029; margin: .4rem 0 0; font-size: .9rem; }
+[aria-invalid="true"] { border-color: #8b3029; }
+.form-notice { padding: 1rem; border: 1px solid #9f9788; border-radius: .5rem; background: var(--inset); }
+.account-links { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1.2rem; margin-top: 1.5rem; }
+.account-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.submission-list { display: grid; gap: 1rem; margin-bottom: 1.2rem; }
+.submission-status { font-weight: 700; color: var(--text); }
+button:disabled { cursor: wait; opacity: .65; transform: none; }
