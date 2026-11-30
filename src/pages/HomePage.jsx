@@ -7,7 +7,7 @@ import { WordReveal } from '../components/WordReveal.jsx';
 import { useCatalogRequest } from '../hooks/useCatalogRequest.js';
 import { getCatalogOptions, getRecentUpdates } from '../services/catalogService.js';
 import { productUnit } from '../utils/format.js';
-import { BasketBuilder } from '../components/BasketBuilder.jsx';
+import { BasketFeatureTabs } from '../components/BasketFeatureTabs.jsx';
 import { HomePriceOverview } from '../components/HomePriceOverview.jsx';
 
 export function HomePage() {
@@ -35,17 +35,7 @@ export function HomePage() {
 
       <HomePriceOverview />
 
-      <section className="basket-feature" aria-labelledby="basket-title">
-        <div className="basket-feature__intro" data-motion="slide" data-stagger>
-          <p className="eyebrow">Your usual shop, made clearer</p>
-          <h2 id="basket-title">Compare your usual basket</h2>
-          <p>Choose your usual products and compare complete estimates across markets.</p>
-          <Link className="button button--light" to="/basket">Open my basket</Link>
-        </div>
-        <div className="basket-feature__panel" aria-label="Basket comparison">
-          <BasketBuilder compact />
-        </div>
-      </section>
+      <BasketFeatureTabs />
 
       <section className="updates-section" aria-labelledby="updates-title">
         <div className="section-heading section-heading--split" data-motion="fade">

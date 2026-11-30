@@ -15,8 +15,6 @@
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .basket-builder { color: var(--text); padding: 1.2rem; background: var(--surface); border-radius: 0.8rem; min-width: 0; }
-.basket-feature:has(.basket-builder) { grid-template-columns: 1fr; }
-.basket-feature .basket-builder p { color: var(--muted); }
 .basket-add, .basket-item { display: flex; flex-wrap: wrap; align-items: end; gap: 0.8rem; margin-bottom: 1rem; }
 .basket-add label { flex: 1; min-width: 0; }
 .basket-item { padding-block: 1rem; border-bottom: 1px solid var(--border); }
