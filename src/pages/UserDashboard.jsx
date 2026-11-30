@@ -33,6 +33,7 @@ function DashboardContent({ area }) {
   const selected = page.items.find((item) => item.id === selectedId);
 
   useEffect(() => {
+    if (area !== 'submissions') return;
     let active = true;
     setLoading(true); setError('');
     getMySubmissions(request.cursor).then((result) => {
@@ -40,7 +41,7 @@ function DashboardContent({ area }) {
     }).catch((failure) => { if (active) setError(accountErrorMessage(failure)); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [request]);
+  }, [request, area]);
 
   useEffect(() => { setMenuOpen(false); }, [area]);
   useEffect(() => {
@@ -62,7 +63,7 @@ function DashboardContent({ area }) {
     requestAnimationFrame(() => document.getElementById(`report-${selectedId}`)?.focus());
   }
 
-  return <div className={`user-dashboard${area !== 'submissions' || showDetail ? ' user-dashboard--detail' : ''}`}>
+  return <div className="user-dashboard">
     <aside className="user-sidebar" onKeyDown={(event) => {
       if (event.key === 'Escape' && menuOpen) { setMenuOpen(false); toggle.current?.focus(); }
     }}>
@@ -82,7 +83,7 @@ function DashboardContent({ area }) {
       </div>
     </aside>
 
-    <section className="user-feed" aria-labelledby="feed-title">
+    {area === 'submissions' && !showDetail ? <section className="user-feed" aria-labelledby="feed-title">
       <header><p className="eyebrow">Community contributions</p><h1 id="feed-title">Your reports</h1><p>Follow the progress of your price observations.</p></header>
       <div className="user-feed__toolbar"><span>Latest submissions</span><button className="button button--small" disabled={loading} onClick={() => setRequest({ cursor: null })}>Refresh</button></div>
       {loading ? <p role="status">Loading your reports…</p> : error ? <div className="form-notice"><p role="alert">{error}</p><button className="button" onClick={() => setRequest({ ...request })}>Try again</button></div> : <>
@@ -96,11 +97,9 @@ function DashboardContent({ area }) {
         {page.hasMore && <button className="button" onClick={() => setRequest({ cursor: page.cursor })}>Next 20 reports</button>}
         {request.cursor && <button className="button" onClick={() => setRequest({ cursor: null })}>Back to latest</button>}
       </>}
-    </section>
-
-    <section className="user-detail" id="dashboard-detail" aria-labelledby="detail-title">
-      <button className="button user-back" onClick={backToList}>Back to reports</button>
-      <header className="user-detail__heading"><p className="eyebrow">Your dashboard</p><h2 ref={detailHeading} tabIndex={-1} id="detail-title">{area === 'submissions' ? 'Report details' : titles[area]}</h2></header>
+    </section> : <section className="user-detail" id="dashboard-detail" aria-labelledby="detail-title">
+      {area === 'submissions' && <button className="button user-back" onClick={backToList}>Back to reports</button>}
+      <header className="user-detail__heading"><p className="eyebrow">Your dashboard</p><h1 ref={detailHeading} tabIndex={-1} id="detail-title">{area === 'submissions' ? 'Report details' : titles[area]}</h1></header>
       {area === 'profile' ? <AccountPage mode="profile" embedded /> : area === 'submit' ? <SubmissionsPage create embedded onSubmitted={() => setRequest({ cursor: null })} /> : selected ? <article className="user-detail-card">
         <span className={`user-status user-status--${selected.status}`}>Status: {selected.status}</span>
         <h3>{formatPeso(selected.priceCentavos)} <small>per package</small></h3>
@@ -109,6 +108,6 @@ function DashboardContent({ area }) {
         {selected.rejectionReason && <><h4>Review note</h4><p>{selected.rejectionReason}</p></>}
         <p className="form-notice">{selected.status === 'pending' ? 'Awaiting review. This observation is not included in public comparisons.' : selected.status === 'approved' ? 'This report has been approved. Public comparisons also consider observation dates and product availability.' : 'This report is excluded from public comparisons. Check the review note for details.'}</p>
       </article> : <div className="user-empty"><h3>A closer look at your contribution</h3><p>Select a report to see its observation date, price, and review status.</p><Link className="button button--primary" to="/submit">Submit a price</Link></div>}
-    </section>
+    </section>}
   </div>;
 }
