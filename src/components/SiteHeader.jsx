@@ -50,7 +50,9 @@ export function SiteHeader() {
     };
   }, []);
 
-  const transparent = location.pathname === '/' && !scrolled && !menuOpen;
+  const homePage = location.pathname === '/';
+  const transparent = homePage && !scrolled && !menuOpen;
+  const actionClass = `button button--small${homePage ? ' button--primary' : ''}`;
 
   // Closing the menu on link activation keeps phone navigation predictable.
   function closeMenu() {
@@ -58,7 +60,7 @@ export function SiteHeader() {
   }
 
   return (
-    <header ref={header} className={`site-header${transparent ? ' site-header--transparent' : ''}`} onKeyDown={(event) => { if (event.key === 'Escape' && menuOpen) { setMenuOpen(false); toggle.current?.focus(); } }}>
+    <header ref={header} className={`site-header${homePage ? ' site-header--home' : ''}${transparent ? ' site-header--transparent' : ''}`} onKeyDown={(event) => { if (event.key === 'Escape' && menuOpen) { setMenuOpen(false); toggle.current?.focus(); } }}>
       <div className="site-header__row">
         <Link className="brand" to="/" onClick={closeMenu} aria-label="PresyoNatin home">
           <span className="brand__mark" aria-hidden="true">P</span>
@@ -93,12 +95,12 @@ export function SiteHeader() {
           </div>
           <div className="site-nav__account">
             {isAdmin && <NavLink to="/admin" onClick={closeMenu} className="text-link">Admin</NavLink>}
-            {user ? <><NavLink to="/profile" onClick={closeMenu} className="text-link">My profile</NavLink><NavLink to="/submit" onClick={closeMenu} className="button button--small">Submit a price</NavLink></> : <><NavLink to="/sign-in" onClick={closeMenu} className="text-link">Sign in</NavLink>
-            <NavLink to="/create-account" onClick={closeMenu} className="button button--small">Create account</NavLink></>}
+            {user ? <>{!isAdmin && <NavLink to="/profile" onClick={closeMenu} className="text-link">My profile</NavLink>}<NavLink to="/submit" onClick={closeMenu} className={actionClass}>Submit a price</NavLink></> : <><NavLink to="/sign-in" onClick={closeMenu} className="text-link">Sign in</NavLink>
+            <NavLink to="/create-account" onClick={closeMenu} className={actionClass}>Create account</NavLink></>}
           </div>
         </nav>
       </div>
-      <span className="site-header__route" aria-hidden="true">{location.pathname === '/' ? 'Community price guide' : 'Plan your market visit'}</span>
+      {!homePage && <span className="site-header__route" aria-hidden="true">Plan your market visit</span>}
     </header>
   );
 }
