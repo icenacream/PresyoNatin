@@ -6,9 +6,10 @@ import { AccountGate } from '../components/AccountGate.jsx';
 import { FormField } from '../components/FormField.jsx';
 import { accountErrorMessage } from '../utils/accountErrors.js';
 
-export function AccountPage({ mode }) {
+export function AccountPage({ mode, embedded = false }) {
   const { user } = useAccount();
   const title = { 'sign-in': 'Sign in', 'create-account': 'Create account', 'reset-password': 'Reset password', profile: 'My profile' }[mode];
+  if (embedded && mode === 'profile') return <AccountGate requireUser><AccountForm key={user?.uid} mode="profile" title={title} embedded /></AccountGate>;
   if (mode !== 'profile') return <section className="auth-card" aria-labelledby="auth-title">
     <Link className="auth-brand" to="/" aria-label="PresyoNatin home"><span className="auth-brand__mark" aria-hidden="true">P</span>PresyoNatin</Link>
     <header className="auth-heading">
@@ -24,7 +25,7 @@ export function AccountPage({ mode }) {
   </section>;
 }
 
-function AccountForm({ mode, title }) {
+function AccountForm({ mode, title, embedded = false }) {
   const { user } = useAccount();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -59,7 +60,7 @@ function AccountForm({ mode, title }) {
       if (mode === 'sign-in') {
         await signIn(fields.email, fields.password);
         const destination = params.get('next');
-        navigate(['/submit', '/my-submissions', '/profile', '/admin', '/admin/reports', '/admin/products', '/admin/markets'].includes(destination) ? destination : '/profile');
+        navigate(['/submit', '/my-submissions', '/profile', '/admin', '/admin/reports', '/admin/products', '/admin/markets', '/admin/profile'].includes(destination) ? destination : '/profile');
       }
       if (mode === 'create-account') { await createAccount(fields.email, fields.password, name); navigate('/profile'); }
       if (mode === 'reset-password') {
@@ -84,7 +85,7 @@ function AccountForm({ mode, title }) {
       </fieldset>
     </form>}
     {mode === 'profile' && error && <button className="button" onClick={() => setAttempt(attempt + 1)}>Reload profile</button>}
-    {user && <div className="account-links"><Link to="/profile">My profile</Link><Link to="/my-submissions">My submissions</Link><button className="button" disabled={busy} onClick={async () => { setBusy(true); try { await signOutAccount(); navigate('/sign-in'); } catch (failure) { setError(accountErrorMessage(failure)); } finally { setBusy(false); } }}>Sign out</button></div>}
+    {user && <div className="account-links">{!embedded && <><Link to="/profile">My profile</Link><Link to="/my-submissions">My submissions</Link></>}<button className="button" disabled={busy} onClick={async () => { setBusy(true); try { await signOutAccount(); navigate('/sign-in'); } catch (failure) { setError(accountErrorMessage(failure)); } finally { setBusy(false); } }}>Sign out</button></div>}
     {mode === 'profile' ? <nav className="account-links" aria-label="Account help"><Link to="/reset-password">Reset password</Link></nav> : <nav className="auth-help" aria-label="Account help">
       {mode === 'sign-in' && <Link className="auth-reset" to="/reset-password">Forgot password?</Link>}
       <p>{mode === 'sign-in' ? <>New to PresyoNatin? <Link to="/create-account">Sign up</Link></> : <>Already have an account? <Link to="/sign-in">Sign in</Link></>}</p>

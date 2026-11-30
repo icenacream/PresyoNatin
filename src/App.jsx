@@ -47,7 +47,7 @@ export function App() {
             <Route path="/markets/:marketId" element={<MarketDetailsPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/admin" element={<AdminPage />} />
-            {['reports', 'products', 'markets'].map((area) => <Route key={area} path={`/admin/${area}`} element={<AdminPage area={area} />} />)}
+            {['reports', 'products', 'markets', 'profile'].map((area) => <Route key={area} path={`/admin/${area}`} element={<AdminPage area={area} />} />)}
             {import.meta.env.DEV && <Route path="/__dev/brand-specimen" element={<BrandSpecimenPage />} />}
             <Route path="*" element={
               <section className="page-placeholder" aria-labelledby="page-title">

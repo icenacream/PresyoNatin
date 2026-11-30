@@ -45,7 +45,10 @@ main.admin-main { max-width: none; padding: 0; }
 .admin-action { display: flex; flex-direction: column; padding: 1.5rem; border: 1px solid var(--border); border-radius: .8rem; background: var(--surface); text-decoration: none; }
 .admin-action:hover { border-color: var(--accent); }
 .admin-action h3 { font-size: 1.1rem; margin-bottom: .75rem; }
-.admin-action span { margin-top: auto; color: var(--accent-dark); font-weight: 650; text-decoration: underline; text-underline-offset: .23em; }
+.admin-action span { margin-top: auto; color: var(--accent-dark); font-weight: 650; }
+.admin-page a { text-decoration: none; }
+.admin-page .account-links a { padding: .5rem .75rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); }
+.admin-page .account-links a:hover { background: var(--inset); border-color: var(--accent); }
 .admin-content .button { max-width: 100%; overflow-wrap: anywhere; }
 @media (max-width: 1100px) { .admin-actions { grid-template-columns: 1fr; } }
 @media (max-width: 860px) {

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
 
-const titles = { '/': 'Community market prices', '/products': 'Products', '/markets': 'Markets', '/basket': 'My basket', '/submit': 'Submit a price', '/sign-in': 'Sign in', '/create-account': 'Create account', '/reset-password': 'Reset password', '/profile': 'My profile', '/my-submissions': 'My submissions', '/about': 'How it works', '/admin': 'Admin overview', '/admin/reports': 'Review reports', '/admin/products': 'Manage products', '/admin/markets': 'Manage markets' };
+const titles = { '/': 'Community market prices', '/products': 'Products', '/markets': 'Markets', '/basket': 'My basket', '/submit': 'Submit a price', '/sign-in': 'Sign in', '/create-account': 'Create account', '/reset-password': 'Reset password', '/profile': 'My profile', '/my-submissions': 'My submissions', '/about': 'How it works', '/admin': 'Admin overview', '/admin/profile': 'Admin profile', '/admin/reports': 'Review reports', '/admin/products': 'Manage products', '/admin/markets': 'Manage markets' };
 
 export function RouteAccessibility() {
   const { pathname } = useLocation();

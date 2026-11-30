@@ -150,6 +150,16 @@ try {
   assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false, await evaluate('JSON.stringify([...document.querySelectorAll("body *")].filter(el => el.getBoundingClientRect().right > innerWidth + 1).slice(0,8).map(el => ({tag:el.tagName, cls:el.className})))'));
   await evaluate('document.documentElement.style.fontSize = ""');
   pass('admin sidebar layout, active links, phone navigation, Escape focus, and 320px doubled text');
+  await navigate('/admin/profile', '!!document.querySelector("#displayName")');
+  assert.equal(await evaluate('!!document.querySelector(".admin-sidebar") && !document.querySelector(".site-header")'), true);
+  assert.equal(await evaluate('document.querySelector(".admin-nav [aria-current=page]").textContent'), 'Profile');
+  assert.equal(await evaluate('document.querySelector(".admin-topbar").innerText.includes("My profile")'), false);
+  await fill('#displayName', 'Admin workspace reviewer'); await clickText('Save profile');
+  await waitFor('document.body.innerText.includes("Profile saved.")');
+  assert.equal(await evaluate('location.pathname'), '/admin/profile');
+  assert.equal(await evaluate('[...document.querySelectorAll(".admin-page a")].some(el => getComputedStyle(el).textDecorationLine.includes("underline"))'), false);
+  for (const width of [360, 390, 768, 1024, 1440]) await widthCheck('/admin/profile', width);
+  pass('integrated admin profile saves in workspace, responsive layout, no underlined admin links');
   await widthCheck('/admin/products', 390); await clickText('Add product'); await screen('admin-product-390');
   assert.equal(await evaluate('document.activeElement.tagName'), 'H2'); pass('catalog editor focus');
   await widthCheck('/', 390); await screen('home-390');

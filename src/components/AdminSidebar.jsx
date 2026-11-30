@@ -8,6 +8,7 @@ const links = [
   ['reports', '/admin/reports', 'Reports'],
   ['products', '/admin/products', 'Products'],
   ['markets', '/admin/markets', 'Markets'],
+  ['profile', '/admin/profile', 'Profile'],
 ];
 
 export function AdminSidebar({ area }) {
