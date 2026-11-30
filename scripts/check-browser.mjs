@@ -122,12 +122,34 @@ try {
   await navigate('/admin', 'document.body.innerText.includes("Administrator access required")'); pass('member blocked from admin UI');
   await setEmulatorAdmin(email, true, 'demo-presyonatin-tests');
   await navigate('/profile', '!!document.querySelector("#displayName")'); await clickText('Sign out'); await waitFor('location.pathname === "/sign-in" && !!document.querySelector("#email")');
-  await fill('#email', email); await fill('#password', password); await clickText('Sign in'); await waitFor('location.pathname === "/profile" && document.querySelector(".site-nav__account").innerText.includes("Admin")');
+  await fill('#email', email); await fill('#password', password); await clickText('Sign in'); await waitFor('location.pathname === "/profile" && document.querySelector(".site-nav__account")?.innerText.includes("Admin")');
   await navigate('/admin/reports', 'document.body.innerText.includes("Another administrator must review")'); pass('admin claim refresh and own-report review blocked');
   for (const width of [360, 390, 768, 1024, 1440]) {
     for (const route of ['/', '/products', '/markets', '/basket', '/submit', '/profile', '/admin', '/admin/reports', '/admin/products', '/admin/markets']) await widthCheck(route, width);
     pass(`no horizontal overflow across 10 routes at ${width}px`);
   }
+  await widthCheck('/admin', 1440); await screen('admin-overview-1440');
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".admin-menu-toggle")).display'), 'none');
+  assert.equal(await evaluate('document.querySelector(".admin-sidebar").getBoundingClientRect().right <= document.querySelector(".admin-content").getBoundingClientRect().left'), true);
+  await evaluate('document.querySelector(".admin-nav a[href$=products]").click()');
+  await waitFor('location.pathname === "/admin/products"');
+  assert.equal(await evaluate('document.querySelector(".admin-nav [aria-current=page]").textContent'), 'Products');
+  await widthCheck('/admin', 390);
+  await clickText('Open navigation');
+  await screen('admin-menu-390');
+  await evaluate('document.querySelector(".admin-nav a").focus(); document.activeElement.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape", bubbles:true}))');
+  await waitFor('document.querySelector(".admin-menu-toggle").getAttribute("aria-expanded") === "false"');
+  assert.equal(await evaluate('document.activeElement.classList.contains("admin-menu-toggle")'), true);
+  await clickText('Open navigation');
+  await evaluate('document.querySelector(".admin-nav a[href$=markets]").click()');
+  await waitFor('location.pathname === "/admin/markets" && document.querySelector(".admin-menu-toggle").getAttribute("aria-expanded") === "false"');
+  await widthCheck('/admin', 320);
+  await evaluate('document.documentElement.style.fontSize = "200%"');
+  await clickText('Open navigation');
+  await screen('admin-menu-320-zoom');
+  assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false, await evaluate('JSON.stringify([...document.querySelectorAll("body *")].filter(el => el.getBoundingClientRect().right > innerWidth + 1).slice(0,8).map(el => ({tag:el.tagName, cls:el.className})))'));
+  await evaluate('document.documentElement.style.fontSize = ""');
+  pass('admin sidebar layout, active links, phone navigation, Escape focus, and 320px doubled text');
   await widthCheck('/admin/products', 390); await clickText('Add product'); await screen('admin-product-390');
   assert.equal(await evaluate('document.activeElement.tagName'), 'H2'); pass('catalog editor focus');
   await widthCheck('/', 390); await screen('home-390');

@@ -1,6 +1,6 @@
 import { validateCatalogRecord } from '../utils/catalogValidation.js';
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router';
+import { Link } from 'react-router';
 import { useAccount } from '../hooks/useAccount.jsx';
 import { useCatalogRequest } from '../hooks/useCatalogRequest.js';
 import { AccountGate } from '../components/AccountGate.jsx';
@@ -9,20 +9,24 @@ import { FormField } from '../components/FormField.jsx';
 import { getAdminCounts, getAdminReports, getAdminCatalog, reviewReport, saveCatalogRecord } from '../services/adminService.js';
 import { formatPeso, productUnit } from '../utils/format.js';
 import { accountErrorMessage } from '../utils/accountErrors.js';
+import { AdminSidebar } from '../components/AdminSidebar.jsx';
 
 export function AdminPage({ area = 'overview' }) {
   const { user, isAdmin } = useAccount();
-  return <section className="discovery-page admin-page"><p className="eyebrow">Administration</p><h1>{{ overview: 'Admin overview', reports: 'Review price reports', products: 'Manage products', markets: 'Manage markets' }[area]}</h1>
+  return <div className="admin-page">
+    <AdminSidebar area={area} />
+    <section className="admin-content" id="admin-content" tabIndex={-1} aria-labelledby="admin-title">
+    <div className="admin-topbar"><span>Administration / {{ overview: 'Overview', reports: 'Reports', products: 'Products', markets: 'Markets' }[area]}</span><Link className="text-link" to="/profile">My profile</Link></div>
+    <header className="admin-heading"><p className="eyebrow">Community price guide</p><h1 id="admin-title">{{ overview: 'Admin overview', reports: 'Review price reports', products: 'Manage products', markets: 'Manage markets' }[area]}</h1><p>{{ overview: 'A clear view of your catalog and community reports.', reports: 'Review observations before they appear in public comparisons.', products: 'Keep essential products and package details up to date.', markets: 'Maintain the places your community shops.' }[area]}</p></header>
     <AccountGate requireUser>{!isAdmin ? <div className="empty-state"><h2>Administrator access required</h2><p>A project owner must assign access through the trusted setup process. Your profile cannot grant this permission.</p><Link to="/profile">My profile</Link></div> : <div key={user?.uid}>
-      <nav className="account-links admin-nav" aria-label="Administration"><NavLink to="/admin" end>Overview</NavLink><NavLink to="/admin/reports">Reports</NavLink><NavLink to="/admin/products">Products</NavLink><NavLink to="/admin/markets">Markets</NavLink></nav>
       {area === 'overview' ? <Overview /> : area === 'reports' ? <Reports /> : <Catalog key={area} kind={area} />}
     </div>}</AccountGate>
-  </section>;
+  </section></div>;
 }
 
 function Overview() {
   const request = useCatalogRequest(getAdminCounts, 'admin-counts');
-  return <><p>Counts come from the connected database. Refresh after reviewing reports or changing catalog records.</p><button className="button" onClick={request.retry}>Refresh counts</button><CatalogStatus request={request}>{(counts) => <dl className="admin-counts">{Object.entries(counts).map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{count}</dd></div>)}</dl>}</CatalogStatus></>;
+  return <><div className="admin-section-heading"><div><h2>At a glance</h2><p>Current totals from your catalog and reports.</p></div><button className="button" onClick={request.retry}>Refresh counts</button></div><CatalogStatus request={request}>{(counts) => <dl className="admin-counts">{Object.entries(counts).map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{count}</dd></div>)}</dl>}</CatalogStatus><section className="admin-workspace" aria-labelledby="workspace-title"><h2 id="workspace-title">Manage your community guide</h2><div className="admin-actions">{[['reports', 'Review reports', 'Check observations and publish approved prices.'], ['products', 'Manage products', 'Organize products, varieties, and package sizes.'], ['markets', 'Manage markets', 'Keep market information current.']].map(([route, title, description]) => <Link className="admin-action" key={route} to={`/admin/${route}`}><h3>{title}</h3><p>{description}</p><span>Open {route}</span></Link>)}</div></section></>;
 }
 
 function Reports() {

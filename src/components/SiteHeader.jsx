@@ -23,6 +23,7 @@ export function SiteHeader() {
 
   useEffect(() => {
     function updateScroll() {
+      if (!header.current) return;
       setScrolled(window.scrollY > 16);
       header.current.style.setProperty('--header-offset', `${Math.max(0, header.current.getBoundingClientRect().top)}px`);
     }
@@ -34,6 +35,7 @@ export function SiteHeader() {
   useEffect(() => {
     // Keep hero spacing and keyboard scroll clearance correct at any text size.
     function updateHeight() {
+      if (!header.current) return;
       document.documentElement.style.setProperty('--header-height', `${header.current.offsetHeight}px`);
       header.current.style.setProperty('--header-offset', `${Math.max(0, header.current.getBoundingClientRect().top)}px`);
     }
