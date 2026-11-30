@@ -33,7 +33,7 @@ export function App() {
         <DemoNotice />
         {!authPage && <SiteHeader />}
         <RouteAccessibility />
-        <main id="main-content" tabIndex={-1} className={authPage ? 'auth-main' : undefined}>
+        <main id="main-content" tabIndex={-1} className={authPage ? 'auth-main' : pathname === '/' ? 'home-main' : undefined}>
           <Suspense fallback={<p role="status">Loading page...</p>}><Routes>
             {['sign-in', 'create-account', 'reset-password', 'profile'].map((mode) => <Route key={mode} path={`/${mode}`} element={<AccountPage mode={mode} />} />)}
             <Route path="/submit" element={<SubmissionsPage create />} />

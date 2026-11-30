@@ -14,10 +14,41 @@ const primaryLinks = [
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const header = useRef(null);
   const location = useLocation();
   const toggle = useRef(null);
   useEffect(() => { setMenuOpen(false); }, [location.pathname]);
   const { user, isAdmin } = useAccount();
+
+  useEffect(() => {
+    function updateScroll() {
+      setScrolled(window.scrollY > 16);
+      header.current.style.setProperty('--header-offset', `${Math.max(0, header.current.getBoundingClientRect().top)}px`);
+    }
+    updateScroll();
+    window.addEventListener('scroll', updateScroll, { passive: true });
+    return () => window.removeEventListener('scroll', updateScroll);
+  }, []);
+
+  useEffect(() => {
+    // Keep hero spacing and keyboard scroll clearance correct at any text size.
+    function updateHeight() {
+      document.documentElement.style.setProperty('--header-height', `${header.current.offsetHeight}px`);
+      header.current.style.setProperty('--header-offset', `${Math.max(0, header.current.getBoundingClientRect().top)}px`);
+    }
+    updateHeight();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updateHeight);
+    observer?.observe(header.current);
+    window.addEventListener('resize', updateHeight);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateHeight);
+      document.documentElement.style.removeProperty('--header-height');
+    };
+  }, []);
+
+  const transparent = location.pathname === '/' && !scrolled && !menuOpen;
 
   // Closing the menu on link activation keeps phone navigation predictable.
   function closeMenu() {
@@ -25,7 +56,7 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="site-header" onKeyDown={(event) => { if (event.key === 'Escape' && menuOpen) { setMenuOpen(false); toggle.current?.focus(); } }}>
+    <header ref={header} className={`site-header${transparent ? ' site-header--transparent' : ''}`} onKeyDown={(event) => { if (event.key === 'Escape' && menuOpen) { setMenuOpen(false); toggle.current?.focus(); } }}>
       <div className="site-header__row">
         <Link className="brand" to="/" onClick={closeMenu} aria-label="PresyoNatin home">
           <span className="brand__mark" aria-hidden="true">P</span>
