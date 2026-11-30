@@ -1,0 +1,25 @@
+.skeleton-block { position: relative; display: block; width: 100%; max-width: 100%; height: .9rem; flex-shrink: 0; overflow: hidden; border-radius: .3rem; background: var(--inset); }
+.skeleton-block::after { position: absolute; inset: 0; content: ''; background: linear-gradient(100deg, transparent 20%, #fbf8f270 50%, transparent 80%); transform: translateX(-100%); animation: skeleton-shimmer 2.2s ease-in-out infinite; }
+.skeleton-block--title { width: 70%; height: 2.6rem; }
+.skeleton-block--input { height: 2.9rem; border: 1px solid var(--border); border-radius: .45rem; }
+.skeleton-block--textarea { height: 7rem; border: 1px solid var(--border); border-radius: .45rem; }
+.skeleton-block--button { width: 9rem; height: 2.9rem; border-radius: .5rem; }
+.skeleton-block--badge { width: 8rem; height: 2rem; }
+.skeleton-block--price { width: 10rem; height: 1.5rem; }
+.skeleton-block--mark { width: 2rem; height: 2rem; border-radius: .5rem; }
+.skeleton-form { display: grid; gap: 1.2rem; }
+.skeleton-field { display: grid; gap: .5rem; }
+.skeleton-report { display: flex; flex-direction: column; gap: .65rem; min-height: 14rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); }
+.skeleton-brand { display: flex; align-items: center; gap: .65rem; margin-bottom: 3rem; }
+.skeleton-navigation { display: grid; gap: .8rem; }
+.skeleton-navigation > :first-child { margin-bottom: .5rem; }
+.skeleton-heading { display: grid; gap: 1.25rem; margin-bottom: 2rem; }
+.skeleton-dashboard .account-panel > .skeleton-block { margin-bottom: 1.5rem; }
+@keyframes skeleton-shimmer { to { transform: translateX(100%); } }
+@media (max-width: 860px) {
+  .skeleton-navigation { display: none; }
+  .skeleton-brand { margin-bottom: 0; max-width: 12rem; min-height: 2.9rem; }
+}
+@media (max-width: 420px) { .skeleton-report { padding: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .skeleton-block::after { animation: none !important; display: none; } }
+@media (forced-colors: active) { .skeleton-block { border: 1px solid GrayText; } .skeleton-block::after { display: none; } }

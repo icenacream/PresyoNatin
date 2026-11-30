@@ -7,14 +7,14 @@ import { accountErrorMessage } from '../utils/accountErrors.js';
 import { formatPeso } from '../utils/format.js';
 import { AccountPage } from './AccountPage.jsx';
 import { SubmissionsPage } from './SubmissionsPage.jsx';
-import '../styles/dashboard.css';
+import { LoadingSkeleton } from '../components/LoadingSkeleton.jsx';
 
 const titles = { profile: 'My profile', submissions: 'My submissions', submit: 'Submit a price' };
 const dateLabel = (value) => value?.toDate().toLocaleString('en-PH') || 'Awaiting timestamp';
 
 export function UserDashboard({ area = 'submissions' }) {
-  const { user } = useAccount();
-  return <>{!user && <header className="user-access"><Link className="brand" to="/">PresyoNatin</Link><h1>Your dashboard</h1></header>}<AccountGate requireUser><DashboardContent key={user?.uid} area={area} /></AccountGate></>;
+  const { user, loading } = useAccount();
+  return <>{!user && !loading && <header className="user-access"><Link className="brand" to="/">PresyoNatin</Link><h1>Your dashboard</h1></header>}<AccountGate requireUser loadingFallback={<LoadingSkeleton shell variant={area === 'submissions' ? 'reports' : area} />}><DashboardContent key={user?.uid} area={area} /></AccountGate></>;
 }
 
 function DashboardContent({ area }) {

@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../components/LoadingSkeleton.jsx';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { createAccount, signIn, resetPassword, readProfile, saveProfile, signOutAccount } from '../services/accountService.js';

@@ -1,4 +1,6 @@
 import { lazy, Suspense } from 'react';
+import { LoadingSkeleton } from './components/LoadingSkeleton.jsx';
+import './styles/dashboard.css';
 import { RouteAccessibility } from './components/RouteAccessibility.jsx';
 import { BasketProvider } from './hooks/useBasketDraft.jsx';
 import { Route, Routes, Link, useLocation } from 'react-router';
@@ -36,7 +38,7 @@ export function App() {
         {!authPage && !adminPage && !userPage && <SiteHeader />}
         <RouteAccessibility />
         <main id="main-content" tabIndex={-1} className={authPage ? 'auth-main' : adminPage || userPage ? 'admin-main' : pathname === '/' ? 'home-main' : undefined}>
-          <Suspense fallback={<p role="status">Loading page...</p>}><Routes>
+          <Suspense fallback={userPage ? <LoadingSkeleton shell variant={pathname === '/my-submissions' ? 'reports' : pathname === '/submit' ? 'submit' : 'profile'} /> : <p role="status">Loading page...</p>}><Routes>
             {['sign-in', 'create-account', 'reset-password'].map((mode) => <Route key={mode} path={`/${mode}`} element={<AccountPage mode={mode} />} />)}
             <Route path="/profile" element={<UserDashboard area="profile" />} />
             <Route path="/submit" element={<UserDashboard area="submit" />} />

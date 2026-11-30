@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from 'react';
+import { LoadingSkeleton } from '../components/LoadingSkeleton.jsx';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useAccount } from '../hooks/useAccount.jsx';
 import { AccountGate } from '../components/AccountGate.jsx';
