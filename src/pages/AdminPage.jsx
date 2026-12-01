@@ -11,6 +11,7 @@ import { formatPeso, productUnit } from '../utils/format.js';
 import { accountErrorMessage } from '../utils/accountErrors.js';
 import { AdminSidebar } from '../components/AdminSidebar.jsx';
 import { AccountPage } from './AccountPage.jsx';
+import { ProfileHeading } from '../components/ProfileSettings.jsx';
 
 export function AdminPage({ area = 'overview' }) {
   const { user, isAdmin } = useAccount();
@@ -18,7 +19,7 @@ export function AdminPage({ area = 'overview' }) {
     <AdminSidebar area={area} />
     <section className="admin-content" id="admin-content" tabIndex={-1} aria-labelledby="admin-title">
     <div className="admin-topbar"><span>Administration / {{ overview: 'Overview', reports: 'Reports', products: 'Products', markets: 'Markets', profile: 'Profile' }[area]}</span></div>
-    <header className="admin-heading"><p className="eyebrow">Community price guide</p><h1 id="admin-title">{{ overview: 'Admin overview', reports: 'Review price reports', products: 'Manage products', markets: 'Manage markets', profile: 'Admin profile' }[area]}</h1><p>{{ overview: 'A clear view of your catalog and community reports.', reports: 'Review observations before they appear in public comparisons.', products: 'Keep essential products and package details up to date.', markets: 'Maintain the places your community shops.', profile: 'Manage your account from your admin workspace.' }[area]}</p></header>
+    {area === 'profile' ? <ProfileHeading id="admin-title" /> : <header className="admin-heading"><p className="eyebrow">Community price guide</p><h1 id="admin-title">{{ overview: 'Admin overview', reports: 'Review price reports', products: 'Manage products', markets: 'Manage markets' }[area]}</h1><p>{{ overview: 'A clear view of your catalog and community reports.', reports: 'Review observations before they appear in public comparisons.', products: 'Keep essential products and package details up to date.', markets: 'Maintain the places your community shops.' }[area]}</p></header>}
     <AccountGate requireUser>{!isAdmin ? <div className="empty-state"><h2>Administrator access required</h2><p>A project owner must assign access through the trusted setup process. Your profile cannot grant this permission.</p><Link to="/profile">My profile</Link></div> : <div key={user?.uid}>
       {area === 'overview' ? <Overview /> : area === 'reports' ? <Reports /> : area === 'profile' ? <AccountPage mode="profile" embedded /> : <Catalog key={area} kind={area} />}
     </div>}</AccountGate>

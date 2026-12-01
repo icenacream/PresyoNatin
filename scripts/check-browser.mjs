@@ -91,6 +91,29 @@ try {
     }
   }
   const email = `browser-${Date.now()}@example.test`;
+  async function checkProfile(role, savedName) {
+    const nav = role === 'admin' ? '.admin-nav' : '.user-nav';
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('${nav} a')].slice(0, 2).map(el => el.textContent)`), ['Overview', 'Profile']);
+    assert.equal(await evaluate(`document.querySelector('${nav} [aria-current=page]').textContent`), 'Profile');
+    assert.equal(await evaluate('document.querySelector(".profile-heading p").textContent'), 'Update your name and account settings.');
+    assert.equal(await evaluate('!!document.querySelector(".profile-heading .eyebrow")'), false);
+    assert.equal(await evaluate('document.querySelector("#profile-email").readOnly'), true);
+    assert.equal(await evaluate('document.querySelector("#profile-email").value'), email);
+    assert.equal(await evaluate('document.querySelector("#displayName").value'), savedName);
+    assert.equal(await evaluate('document.querySelector("#displayName").placeholder'), 'Enter your display name');
+    assert.equal(await evaluate('document.querySelector(".profile-form button").disabled'), true);
+    await fill('#displayName', savedName + ' ');
+    assert.equal(await evaluate('document.querySelector(".profile-form button").disabled'), true);
+    await fill('#displayName', ''); await clickText('Save profile');
+    await waitFor('!!document.querySelector("#displayName-error")');
+    assert.equal(await evaluate('document.activeElement.id'), 'displayName');
+    await fill('#displayName', savedName);
+    assert.equal(await evaluate('document.querySelector(".profile-form button").disabled'), true);
+    assert.equal(await evaluate('document.querySelector(".profile-security h2").textContent'), 'Account security');
+    assert.equal(await evaluate('document.querySelector(".profile-security a").getAttribute("href")'), '/reset-password');
+    assert.equal(await evaluate('document.querySelector(".profile-settings").lastElementChild.className'), 'profile-sign-out');
+    pass(`${role} profile: shared layout, navigation order, saved name, read-only email, change detection, validation and separate account actions`);
+  }
   const password = 'Local-test-123!';
   for (const width of [360, 390, 768, 1024, 1440]) {
     for (const route of ['/sign-in', '/create-account', '/reset-password']) await widthCheck(route, width);
@@ -107,7 +130,15 @@ try {
   assert.equal(await evaluate('document.activeElement.id'), 'displayName'); pass('signup required-field errors and focus');
   await fill('#displayName', 'Browser reviewer'); await fill('#email', email); await fill('#password', password); await clickText('Create account');
   await waitFor('location.pathname === "/profile" && [...document.querySelectorAll("button")].some(el => el.textContent === "Save profile")');
+  await checkProfile('member', 'Browser reviewer');
   await fill('#displayName', 'Updated reviewer'); await clickText('Save profile'); await waitFor('document.body.innerText.includes("Profile saved.")'); pass('signup and profile update in browser');
+  assert.equal(await evaluate('document.querySelector(".profile-form button").disabled'), true);
+  for (const width of [390, 1440]) { await widthCheck('/profile', width); await screen(`member-profile-${width}`); }
+  await evaluate('document.querySelector(".profile-security a").click()');
+  await waitFor('location.pathname === "/reset-password" && !!document.querySelector("#email")');
+  await fill('#email', email); await clickText('Reset password');
+  await waitFor('document.body.innerText.includes("check its inbox for instructions")');
+  pass('profile security link opens the existing working password reset flow');
   await navigate('/basket', '!!document.querySelector(".basket-search input")');
   await fill('.basket-search input', 'rice'); await waitFor('!!document.querySelector(".basket-search-results button")');
   await evaluate('document.querySelector(".basket-search-results button").click()');
@@ -173,14 +204,23 @@ try {
   await evaluate('document.documentElement.style.fontSize = ""');
   pass('admin sidebar layout, active links, phone navigation, Escape focus, and 320px doubled text');
   await navigate('/admin/profile', '!!document.querySelector("#displayName")');
+  await checkProfile('admin', 'Updated reviewer');
   assert.equal(await evaluate('!!document.querySelector(".admin-sidebar") && !document.querySelector(".site-header")'), true);
   assert.equal(await evaluate('document.querySelector(".admin-nav [aria-current=page]").textContent'), 'Profile');
   assert.equal(await evaluate('document.querySelector(".admin-topbar").innerText.includes("My profile")'), false);
   await fill('#displayName', 'Admin workspace reviewer'); await clickText('Save profile');
   await waitFor('document.body.innerText.includes("Profile saved.")');
+  assert.equal(await evaluate('document.querySelector(".profile-form button").disabled'), true);
   assert.equal(await evaluate('location.pathname'), '/admin/profile');
   assert.equal(await evaluate('[...document.querySelectorAll(".admin-page a")].some(el => getComputedStyle(el).textDecorationLine.includes("underline"))'), false);
-  for (const width of [360, 390, 768, 1024, 1440]) await widthCheck('/admin/profile', width);
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    await widthCheck('/admin/profile', width);
+    if ([390, 1440].includes(width)) await screen(`admin-profile-${width}`);
+  }
+  await widthCheck('/admin/profile', 320);
+  await evaluate('document.documentElement.style.fontSize = "200%"');
+  assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false);
+  await evaluate('document.documentElement.style.fontSize = ""');
   pass('integrated admin profile saves in workspace, responsive layout, no underlined admin links');
   await widthCheck('/admin/products', 390); await clickText('Add product'); await screen('admin-product-390');
   assert.equal(await evaluate('document.activeElement.tagName'), 'H2'); pass('catalog editor focus');

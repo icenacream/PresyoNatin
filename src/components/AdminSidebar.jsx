@@ -6,10 +6,10 @@ import { BrandLogo } from './BrandLogo.jsx';
 
 const links = [
   ['overview', '/admin', 'Overview'],
+  ['profile', '/admin/profile', 'Profile'],
   ['reports', '/admin/reports', 'Reports'],
   ['products', '/admin/products', 'Products'],
   ['markets', '/admin/markets', 'Markets'],
-  ['profile', '/admin/profile', 'Profile'],
 ];
 
 export function AdminSidebar({ area }) {

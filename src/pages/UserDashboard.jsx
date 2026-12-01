@@ -9,6 +9,7 @@ import { AccountPage } from './AccountPage.jsx';
 import { SubmissionsPage } from './SubmissionsPage.jsx';
 import { LoadingSkeleton } from '../components/LoadingSkeleton.jsx';
 import { BrandLogo } from '../components/BrandLogo.jsx';
+import { ProfileHeading } from '../components/ProfileSettings.jsx';
 
 const titles = { profile: 'My profile', submissions: 'My submissions', submit: 'Submit a price' };
 const dateLabel = (value) => value?.toDate().toLocaleString('en-PH') || 'Awaiting timestamp';
@@ -74,9 +75,9 @@ function DashboardContent({ area }) {
       <div id="user-navigation" className={`user-sidebar__body${menuOpen ? ' is-open' : ''}`}>
         <p className="eyebrow">Your workspace</p>
         <nav className="user-nav" aria-label="Your dashboard">
-          <NavLink to="/my-submissions" onClick={() => { setShowDetail(false); setMenuOpen(false); }}>My submissions</NavLink>
-          <NavLink to="/submit">Submit a price</NavLink>
+          <NavLink to="/my-submissions" onClick={() => { setShowDetail(false); setMenuOpen(false); }}>Overview</NavLink>
           <NavLink to="/profile">Profile</NavLink>
+          <NavLink to="/submit">Submit a price</NavLink>
           <NavLink to="/basket">My basket</NavLink>
           {isAdmin && <NavLink to="/admin">Admin</NavLink>}
         </nav>
@@ -100,7 +101,7 @@ function DashboardContent({ area }) {
       </>}
     </section> : <section className="user-detail" id="dashboard-detail" aria-labelledby="detail-title">
       {area === 'submissions' && <button className="button user-back" onClick={backToList}>Back to reports</button>}
-      <header className="user-detail__heading"><p className="eyebrow">Your dashboard</p><h1 ref={detailHeading} tabIndex={-1} id="detail-title">{area === 'submissions' ? 'Report details' : titles[area]}</h1></header>
+      {area === 'profile' ? <ProfileHeading id="detail-title" /> : <header className="user-detail__heading"><p className="eyebrow">Your dashboard</p><h1 ref={detailHeading} tabIndex={-1} id="detail-title">{area === 'submissions' ? 'Report details' : titles[area]}</h1></header>}
       {area === 'profile' ? <AccountPage mode="profile" embedded /> : area === 'submit' ? <SubmissionsPage create embedded onSubmitted={() => setRequest({ cursor: null })} /> : selected ? <article className="user-detail-card">
         <span className={`user-status user-status--${selected.status}`}>Status: {selected.status}</span>
         <h3>{formatPeso(selected.priceCentavos)} <small>per package</small></h3>
