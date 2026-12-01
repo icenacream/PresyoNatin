@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { useEnterMotion } from '../hooks/useEnterMotion.js';
 
 const features = [
   { id: 'build', label: 'Build', title: 'Your usual essentials', description: 'Add the products you buy regularly and choose how many packages you need.' },
@@ -10,6 +11,8 @@ const features = [
 export function BasketFeatureTabs() {
   const [active, setActive] = useState(0);
   const tabs = useRef([]);
+  const panel = useRef(null);
+  useEnterMotion(panel, active, 'tabs');
 
   function handleKeyDown(event, index) {
     let next;
@@ -30,7 +33,7 @@ export function BasketFeatureTabs() {
       <p>A simple way to plan your essentials across markets.</p>
       <Link className="button button--light" to="/basket">Open my basket</Link>
     </div>
-    <div className="basket-feature__panel">
+    <div ref={panel} className="basket-feature__panel">
       <div className="basket-tabs" role="tablist" aria-label="Basket features">
         {features.map((feature, index) => <button key={feature.id} ref={(element) => { tabs.current[index] = element; }} type="button" role="tab" id={`basket-tab-${feature.id}`} aria-controls={`basket-panel-${feature.id}`} aria-selected={active === index} tabIndex={active === index ? 0 : -1} onClick={() => setActive(index)} onKeyDown={(event) => handleKeyDown(event, index)}>{feature.label}</button>)}
       </div>

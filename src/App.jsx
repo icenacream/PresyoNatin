@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useRef } from 'react';
+import { PageMotion } from './components/PageMotion.jsx';
 import { LoadingSkeleton } from './components/LoadingSkeleton.jsx';
 import './styles/dashboard.css';
 import { RouteAccessibility } from './components/RouteAccessibility.jsx';
@@ -26,6 +27,7 @@ const AccountPage = lazy(() => import('./pages/AccountPage.jsx').then((module) =
 const UserDashboard = lazy(() => import('./pages/UserDashboard.jsx').then((module) => ({ default: module.UserDashboard })));
 
 export function App() {
+  const mainRef = useRef(null);
   const { pathname } = useLocation();
   const authPage = ['/sign-in', '/create-account', '/reset-password'].includes(pathname);
   const adminPage = pathname === '/admin' || pathname.startsWith('/admin/');
@@ -37,8 +39,8 @@ export function App() {
         <DemoNotice />
         {!authPage && !adminPage && !userPage && <SiteHeader />}
         <RouteAccessibility />
-        <main id="main-content" tabIndex={-1} className={authPage ? 'auth-main' : adminPage || userPage ? 'admin-main' : pathname === '/' ? 'home-main' : undefined}>
-          <Suspense fallback={userPage ? <LoadingSkeleton shell variant={pathname === '/my-submissions' ? 'reports' : pathname === '/submit' ? 'submit' : 'profile'} /> : <p role="status">Loading page...</p>}><Routes>
+        <main ref={mainRef} id="main-content" tabIndex={-1} className={authPage ? 'auth-main' : adminPage || userPage ? 'admin-main' : pathname === '/' ? 'home-main' : undefined}>
+          <Suspense fallback={userPage ? <LoadingSkeleton shell variant={pathname === '/my-submissions' ? 'reports' : pathname === '/submit' ? 'submit' : 'profile'} /> : <p role="status">Loading page...</p>}><PageMotion rootRef={mainRef} /><Routes>
             {['sign-in', 'create-account', 'reset-password'].map((mode) => <Route key={mode} path={`/${mode}`} element={<AccountPage mode={mode} />} />)}
             <Route path="/profile" element={<UserDashboard area="profile" />} />
             <Route path="/submit" element={<UserDashboard area="submit" />} />

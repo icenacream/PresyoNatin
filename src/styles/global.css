@@ -63,6 +63,10 @@ p {
   background: var(--accent-dark);
 }
 
+.nav-link, .site-nav__account .text-link, .admin-nav a, .user-nav a, .basket-tabs button {
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
 .skip-link {
   position: fixed;
   z-index: 20;
