@@ -1,4 +1,5 @@
 import { LoadingSkeleton } from '../components/LoadingSkeleton.jsx';
+import { BrandLogo } from '../components/BrandLogo.jsx';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { createAccount, signIn, resetPassword, readProfile, saveProfile, signOutAccount } from '../services/accountService.js';
@@ -12,7 +13,7 @@ export function AccountPage({ mode, embedded = false }) {
   const title = { 'sign-in': 'Sign in', 'create-account': 'Create account', 'reset-password': 'Reset password', profile: 'My profile' }[mode];
   if (embedded && mode === 'profile') return <AccountGate requireUser><AccountForm key={user?.uid} mode="profile" title={title} embedded /></AccountGate>;
   if (mode !== 'profile') return <section className="auth-card" aria-labelledby="auth-title">
-    <Link className="auth-brand" to="/" aria-label="PresyoNatin home"><span className="auth-brand__mark" aria-hidden="true">P</span>PresyoNatin</Link>
+    <Link className="auth-brand" to="/" aria-label="PresyoNatin home"><BrandLogo /></Link>
     <header className="auth-heading">
       <p className="eyebrow">{mode === 'sign-in' ? 'Welcome back' : mode === 'create-account' ? 'Join your community' : 'A fresh start'}</p>
       <h1 id="auth-title">{title}</h1>

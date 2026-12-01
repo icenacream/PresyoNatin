@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { BrandLogo } from './BrandLogo.jsx';
 
 const footerGroups = [
   { title: 'Product', links: [['Browse products', '/products'], ['Explore markets', '/markets'], ['Compare my basket', '/basket']] },
@@ -12,7 +13,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="site-footer__top">
         <div className="site-footer__identity">
-          <Link className="brand" to="/" aria-label="PresyoNatin home"><span className="brand__mark" aria-hidden="true">P</span><span>PresyoNatin</span></Link>
+          <Link className="brand" to="/" aria-label="PresyoNatin home"><BrandLogo /></Link>
           <p>Community reported prices for better shopping decisions.</p>
         </div>
         <nav className="site-footer__sitemap" aria-label="Footer">

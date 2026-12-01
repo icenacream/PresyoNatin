@@ -39,7 +39,6 @@ main.auth-main {
   overflow-wrap: anywhere;
 }
 .auth-brand { display: flex; align-items: center; justify-content: center; gap: .65rem; margin-bottom: 2.5rem; font-weight: 750; letter-spacing: -.04em; text-decoration: none; }
-.auth-brand__mark { display: grid; place-items: center; flex: 0 0 2rem; height: 2rem; border-radius: .5rem; background: var(--accent-dark); color: var(--surface); }
 .auth-heading { text-align: center; margin-bottom: 2rem; }
 .auth-heading .eyebrow { margin-bottom: .65rem; font-size: .875rem; }
 .auth-heading h1 { margin-bottom: .8rem; font-size: clamp(2rem, 5vw, 2.6rem); }

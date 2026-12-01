@@ -8,13 +8,14 @@ import { formatPeso } from '../utils/format.js';
 import { AccountPage } from './AccountPage.jsx';
 import { SubmissionsPage } from './SubmissionsPage.jsx';
 import { LoadingSkeleton } from '../components/LoadingSkeleton.jsx';
+import { BrandLogo } from '../components/BrandLogo.jsx';
 
 const titles = { profile: 'My profile', submissions: 'My submissions', submit: 'Submit a price' };
 const dateLabel = (value) => value?.toDate().toLocaleString('en-PH') || 'Awaiting timestamp';
 
 export function UserDashboard({ area = 'submissions' }) {
   const { user, loading } = useAccount();
-  return <>{!user && !loading && <header className="user-access"><Link className="brand" to="/">PresyoNatin</Link><h1>Your dashboard</h1></header>}<AccountGate requireUser loadingFallback={<LoadingSkeleton shell variant={area === 'submissions' ? 'reports' : area} />}><DashboardContent key={user?.uid} area={area} /></AccountGate></>;
+  return <>{!user && !loading && <header className="user-access"><Link className="brand" to="/" aria-label="PresyoNatin home"><BrandLogo /></Link><h1>Your dashboard</h1></header>}<AccountGate requireUser loadingFallback={<LoadingSkeleton shell variant={area === 'submissions' ? 'reports' : area} />}><DashboardContent key={user?.uid} area={area} /></AccountGate></>;
 }
 
 function DashboardContent({ area }) {
@@ -67,7 +68,7 @@ function DashboardContent({ area }) {
     <aside className="user-sidebar" onKeyDown={(event) => {
       if (event.key === 'Escape' && menuOpen) { setMenuOpen(false); toggle.current?.focus(); }
     }}>
-      <div className="user-sidebar__brand"><Link className="brand" to="/"><span className="brand__mark" aria-hidden="true">P</span>PresyoNatin</Link>
+      <div className="user-sidebar__brand"><Link className="brand" to="/" aria-label="PresyoNatin home"><BrandLogo /></Link>
         <button ref={toggle} className="button user-menu" aria-expanded={menuOpen} aria-controls="user-navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? 'Close' : 'Menu'}</button>
       </div>
       <div id="user-navigation" className={`user-sidebar__body${menuOpen ? ' is-open' : ''}`}>

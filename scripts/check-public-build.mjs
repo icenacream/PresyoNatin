@@ -14,6 +14,7 @@ async function walk(directory) {
 await walk(root);
 const failures = [];
 const allowedAsset = /^assets\/[A-Za-z0-9_-]+\.(?:js|css|svg|png|webp|avif|woff2?)$/;
+const brandAssets = new Set(['presyonatin-logo.svg', 'presyonatin-logo-white.svg', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png']);
 const forbiddenContent = [
   ['private key', /BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY|["']private_key["']\s*:/],
   ['internal document', /AGENTS\.md|PROJECT_PLAN\.md|PROGRESS\.md|PROMPT_SYSTEM\.md/],
@@ -22,7 +23,7 @@ const forbiddenContent = [
 ];
 for (const fullPath of files) {
   const relative = path.relative(root, fullPath).replaceAll('\\', '/');
-  if (relative !== 'index.html' && !allowedAsset.test(relative)) failures.push(`${relative}: unexpected public file`);
+  if (relative !== 'index.html' && !allowedAsset.test(relative) && !brandAssets.has(relative)) failures.push(`${relative}: unexpected public file`);
   const contents = await readFile(fullPath, 'utf8');
   for (const [label, pattern] of forbiddenContent) {
     if (pattern.test(contents)) failures.push(`${relative}: ${label} marker`);

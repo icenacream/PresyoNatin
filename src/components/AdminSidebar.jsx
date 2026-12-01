@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import { Icon } from '@iconify/react';
 import { controlIcons } from '../icons/controlIcons.js';
+import { BrandLogo } from './BrandLogo.jsx';
 
 const links = [
   ['overview', '/admin', 'Overview'],
@@ -25,7 +26,7 @@ export function AdminSidebar({ area }) {
 
   return <aside className="admin-sidebar" onKeyDown={closeOnEscape}>
     <div className="admin-sidebar__brand">
-      <Link className="brand" to="/" aria-label="PresyoNatin home"><span className="brand__mark" aria-hidden="true">P</span><span>PresyoNatin</span></Link>
+      <Link className="brand" to="/" aria-label="PresyoNatin home"><BrandLogo /></Link>
       <button ref={toggle} className="button admin-menu-toggle" type="button" aria-expanded={open} aria-controls="admin-sidebar-navigation" onClick={() => setOpen(!open)}>
         <Icon icon={open ? controlIcons.close : controlIcons.menu} width={20} aria-hidden="true" />
         <span>{open ? 'Close navigation' : 'Open navigation'}</span>

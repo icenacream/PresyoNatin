@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router';
 import { Icon } from '@iconify/react';
 import { controlIcons } from '../icons/controlIcons.js';
+import { BrandLogo } from './BrandLogo.jsx';
 
 const primaryLinks = [
   { to: '/', label: 'Home', end: true },
@@ -63,8 +64,7 @@ export function SiteHeader() {
     <header ref={header} className={`site-header${transparent ? ' site-header--transparent' : ''}`} onKeyDown={(event) => { if (event.key === 'Escape' && menuOpen) { setMenuOpen(false); toggle.current?.focus(); } }}>
       <div className="site-header__row">
         <Link className="brand" to="/" onClick={closeMenu} aria-label="PresyoNatin home">
-          <span className="brand__mark" aria-hidden="true">P</span>
-          <span>PresyoNatin</span>
+          <BrandLogo />
         </Link>
 
         <button
