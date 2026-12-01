@@ -72,3 +72,13 @@ main.auth-main {
   .auth-card { padding: 28px 22px; border-radius: 1.25rem; }
   .auth-brand { margin-bottom: 2rem; }
 }
+
+.auth-card--reset { padding: clamp(20px, 4vw, 32px); }
+.auth-card--reset .auth-brand { margin-bottom: 1.25rem; }
+.auth-card--reset .auth-heading { margin-bottom: 1.25rem; }
+.auth-card--reset .auth-heading h1 { font-size: clamp(1.5rem, 4vw, 1.9rem); margin-bottom: .6rem; }
+.auth-card--reset .account-form fieldset { gap: 1rem; }
+.auth-card--reset .form-notice { margin: 1rem 0 0; }
+.reset-navigation { margin-top: .5rem; text-align: center; }
+.reset-navigation a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-dark); text-underline-offset: .2em; }
+.auth-card--reset .auth-back { margin-top: .5rem; padding-top: .85rem; }

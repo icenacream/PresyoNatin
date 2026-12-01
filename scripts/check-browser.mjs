@@ -91,6 +91,18 @@ try {
     }
   }
   const email = `browser-${Date.now()}@example.test`;
+  const resetConfirmation = 'If an account exists for this email, you’ll receive a reset link. Check your inbox and spam folder.';
+  async function checkResetNavigation(profilePath = null) {
+    assert.equal(await evaluate('document.querySelector("#email").value'), profilePath ? email : '');
+    assert.equal(await evaluate('document.querySelector(".reset-navigation a").getAttribute("href")'), profilePath || '/sign-in');
+    assert.equal(await evaluate('document.querySelector(".reset-navigation a").textContent'), profilePath ? 'Back to profile' : 'Back to sign in');
+    assert.equal(await evaluate('document.querySelector(".auth-heading h1").textContent'), 'Reset password');
+    assert.equal(await evaluate('document.querySelector(".auth-heading p").textContent'), 'We’ll send a reset link to your email.');
+    assert.equal(await evaluate('!!document.querySelector(".auth-heading .eyebrow")'), false);
+    assert.equal(await evaluate('document.querySelector(".auth-back").getAttribute("href")'), '/products');
+    assert.equal(await evaluate('document.querySelectorAll(".account-links, .auth-help").length'), 0);
+    assert.equal(await evaluate('document.querySelector(".reset-password-form button").textContent'), 'Send reset link');
+  }
   async function checkProfile(role, savedName) {
     const nav = role === 'admin' ? '.admin-nav' : '.user-nav';
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('${nav} a')].slice(0, 2).map(el => el.textContent)`), ['Overview', 'Profile']);
@@ -124,6 +136,23 @@ try {
   assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false);
   await evaluate('document.documentElement.style.fontSize = ""');
   pass('auth cards reflow across five widths and 320px with 200% text');
+  await navigate('/reset-password', '!!document.querySelector("#email")');
+  await checkResetNavigation();
+  await clickText('Send reset link');
+  await waitFor('!!document.querySelector("#email-error")');
+  assert.equal(await evaluate('document.activeElement.id'), 'email');
+  await fill('#email', 'not-an-email'); await clickText('Send reset link');
+  assert.equal(await evaluate('document.querySelector("#email").getAttribute("aria-invalid")'), 'true');
+  await fill('#email', `unknown-${Date.now()}@example.test`); await clickText('Send reset link');
+  await waitFor(`document.body.innerText.includes(${JSON.stringify(resetConfirmation)})`);
+  for (const width of [390, 1440]) { await widthCheck('/reset-password', width); await screen(`reset-guest-${width}`); }
+  await widthCheck('/reset-password', 320);
+  await evaluate('document.documentElement.style.fontSize = "200%"');
+  assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false);
+  await evaluate('document.documentElement.style.fontSize = ""');
+  await evaluate('document.querySelector(".reset-navigation a").click()');
+  await waitFor('location.pathname === "/sign-in"');
+  pass('guest reset: exclusive sign-in navigation, email validation/focus, neutral unknown-account confirmation and narrow reflow');
   await navigate('/create-account', '!!document.querySelector("#email")');
   await clickText('Create account');
   await waitFor('!!document.querySelector("#displayName-error")');
@@ -136,9 +165,46 @@ try {
   for (const width of [390, 1440]) { await widthCheck('/profile', width); await screen(`member-profile-${width}`); }
   await evaluate('document.querySelector(".profile-security a").click()');
   await waitFor('location.pathname === "/reset-password" && !!document.querySelector("#email")');
-  await fill('#email', email); await clickText('Reset password');
-  await waitFor('document.body.innerText.includes("check its inbox for instructions")');
-  pass('profile security link opens the existing working password reset flow');
+  await checkResetNavigation('/profile');
+  // Delay only the reset request in this browser to exercise repeated submits safely.
+  await evaluate(`(() => {
+    const originalFetch = window.fetch;
+    window.resetRequestTest = { count: 0, originalFetch, release: null, failure: null };
+    window.fetch = (input, ...args) => {
+      if (!String(input?.url || input).includes('accounts:sendOobCode')) return originalFetch(input, ...args);
+      const state = window.resetRequestTest;
+      state.count++;
+      if (state.failure) return Promise.resolve(new Response(JSON.stringify({ error: { message: state.failure } }), { status: 400, headers: { 'Content-Type': 'application/json' } }));
+      return new Promise((resolve, reject) => { state.release = () => originalFetch(input, ...args).then(resolve, reject); });
+    };
+    const form = document.querySelector('.reset-password-form');
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  })()`);
+  await waitFor('window.resetRequestTest.count === 1 && !!window.resetRequestTest.release');
+  assert.equal(await evaluate('document.querySelector(".reset-password-form button").textContent'), 'Sending reset link…');
+  assert.equal(await evaluate('document.querySelector("#email").matches(":disabled")'), true);
+  await evaluate('document.querySelector(".reset-password-form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))');
+  assert.equal(await evaluate('window.resetRequestTest.count'), 1);
+  await evaluate('window.resetRequestTest.release()');
+  await waitFor(`document.body.innerText.includes(${JSON.stringify(resetConfirmation)})`);
+  assert.equal(await evaluate('document.querySelector(".reset-password-form button").disabled'), false);
+  await evaluate('window.resetRequestTest.failure = "TOO_MANY_ATTEMPTS_TRY_LATER"');
+  await clickText('Send reset link');
+  await waitFor('document.body.innerText.includes("Too many attempts.")');
+  assert.equal(await evaluate('document.querySelector(".form-notice").getAttribute("role")'), 'alert');
+  await evaluate('window.resetRequestTest.failure = "INVALID_EMAIL"');
+  await clickText('Send reset link');
+  await waitFor('!!document.querySelector("#email-error") && document.activeElement.id === "email"');
+  await evaluate('window.fetch = window.resetRequestTest.originalFetch; delete window.resetRequestTest');
+  await fill('#email', email);
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    await widthCheck('/reset-password', width);
+    if ([390, 1440].includes(width)) await screen(`reset-member-${width}`);
+  }
+  await evaluate('document.querySelector(".reset-navigation a").click()');
+  await waitFor('location.pathname === "/profile" && !!document.querySelector("#displayName")');
+  pass('member reset: email prefill, correct back link, sending state, duplicate prevention, real reset, simulated backend errors and responsive layout');
   await navigate('/basket', '!!document.querySelector(".basket-search input")');
   await fill('.basket-search input', 'rice'); await waitFor('!!document.querySelector(".basket-search-results button")');
   await evaluate('document.querySelector(".basket-search-results button").click()');
@@ -222,6 +288,18 @@ try {
   assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false);
   await evaluate('document.documentElement.style.fontSize = ""');
   pass('integrated admin profile saves in workspace, responsive layout, no underlined admin links');
+  await evaluate('document.querySelector(".profile-security a").click()');
+  await waitFor('location.pathname === "/reset-password" && !!document.querySelector("#email")');
+  await checkResetNavigation('/admin/profile');
+  await clickText('Send reset link');
+  await waitFor(`document.body.innerText.includes(${JSON.stringify(resetConfirmation)})`);
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    await widthCheck('/reset-password', width);
+    if ([390, 1440].includes(width)) await screen(`reset-admin-${width}`);
+  }
+  await evaluate('document.querySelector(".reset-navigation a").click()');
+  await waitFor('location.pathname === "/admin/profile" && !!document.querySelector("#displayName")');
+  pass('admin reset: same form, email prefill, role-correct return, confirmation and responsive layout');
   await widthCheck('/admin/products', 390); await clickText('Add product'); await screen('admin-product-390');
   assert.equal(await evaluate('document.activeElement.tagName'), 'H2'); pass('catalog editor focus');
   await widthCheck('/', 390); await screen('home-390');

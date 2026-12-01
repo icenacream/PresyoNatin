@@ -1,8 +1,9 @@
 import { ProfileHeading, ProfileSettings } from '../components/ProfileSettings.jsx';
+import { ResetPasswordForm } from '../components/ResetPasswordForm.jsx';
 import { BrandLogo } from '../components/BrandLogo.jsx';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { createAccount, signIn, resetPassword, signOutAccount } from '../services/accountService.js';
+import { createAccount, signIn, signOutAccount } from '../services/accountService.js';
 import { useAccount } from '../hooks/useAccount.jsx';
 import { AccountGate } from '../components/AccountGate.jsx';
 import { FormField } from '../components/FormField.jsx';
@@ -15,14 +16,14 @@ export function AccountPage({ mode, embedded = false }) {
     const profile = <AccountGate requireUser><ProfileSettings key={user?.uid} /></AccountGate>;
     return embedded ? profile : <section className="discovery-page account-page"><ProfileHeading id="profile-title" />{profile}</section>;
   }
-  return <section className="auth-card" aria-labelledby="auth-title">
+  return <section className={`auth-card${mode === 'reset-password' ? ' auth-card--reset' : ''}`} aria-labelledby="auth-title">
     <Link className="auth-brand" to="/" aria-label="PresyoNatin home"><BrandLogo /></Link>
     <header className="auth-heading">
-      <p className="eyebrow">{mode === 'sign-in' ? 'Welcome back' : mode === 'create-account' ? 'Join your community' : 'A fresh start'}</p>
+      {mode !== 'reset-password' && <p className="eyebrow">{mode === 'sign-in' ? 'Welcome back' : 'Join your community'}</p>}
       <h1 id="auth-title">{title}</h1>
       <p>{mode === 'sign-in' ? 'Your next market trip starts here.' : mode === 'create-account' ? 'Share prices. Plan your shop with confidence.' : 'We’ll send a reset link to your email.'}</p>
     </header>
-    <AccountGate><AccountForm key={`${mode}-${user?.uid}`} mode={mode} title={title} /></AccountGate>
+    <AccountGate>{mode === 'reset-password' ? <ResetPasswordForm key={user?.uid || 'guest'} /> : <AccountForm key={`${mode}-${user?.uid}`} mode={mode} title={title} />}</AccountGate>
     <Link className="auth-back" to="/products">Continue browsing prices</Link>
   </section>;
 }
@@ -35,7 +36,6 @@ function AccountForm({ mode, title }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState('');
   async function submit(event) {
     event.preventDefault();
     const fields = Object.fromEntries(new FormData(event.currentTarget));
@@ -44,7 +44,7 @@ function AccountForm({ mode, title }) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email || '')) nextErrors.email = 'Enter a valid email address.';
     if (['sign-in', 'create-account'].includes(mode) && !fields.password) nextErrors.password = 'Enter your password.';
     else if (mode === 'create-account' && fields.password.length < 8) nextErrors.password = 'Use at least 8 characters.';
-    setErrors(nextErrors); setError(''); setMessage('');
+    setErrors(nextErrors); setError('');
     if (Object.keys(nextErrors).length) { document.getElementById(Object.keys(nextErrors)[0])?.focus(); return; }
     setBusy(true);
     try {
@@ -54,17 +54,12 @@ function AccountForm({ mode, title }) {
         navigate(['/submit', '/my-submissions', '/profile', '/admin', '/admin/reports', '/admin/products', '/admin/markets', '/admin/profile'].includes(destination) ? destination : '/profile');
       }
       if (mode === 'create-account') { await createAccount(fields.email, fields.password, name); navigate('/profile'); }
-      if (mode === 'reset-password') {
-        try { await resetPassword(fields.email); } catch (failure) { if (failure.code !== 'auth/user-not-found') throw failure; }
-        setMessage('If an account can receive a reset email, check its inbox for instructions.');
-      }
     } catch (failure) { setError(accountErrorMessage(failure)); }
     finally { setBusy(false); }
   }
   const attributes = (field) => ({ id: field, name: field, 'aria-invalid': !!errors[field], 'aria-describedby': errors[field] ? `${field}-error` : undefined });
   return <div className="auth-card__body">
     {error && <p className="form-notice" role="alert">{error}</p>}
-    {message && <p className="form-notice" role="status">{message}</p>}
     <form noValidate onSubmit={submit} className="account-form">
       <fieldset disabled={busy}><legend className="sr-only">{title}</legend>
         {mode === 'create-account' && <FormField name="displayName" label="Display name" error={errors.displayName}><input {...attributes('displayName')} required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} autoComplete="nickname" /></FormField>}
