@@ -108,9 +108,11 @@ try {
   await fill('#displayName', 'Browser reviewer'); await fill('#email', email); await fill('#password', password); await clickText('Create account');
   await waitFor('location.pathname === "/profile" && [...document.querySelectorAll("button")].some(el => el.textContent === "Save profile")');
   await fill('#displayName', 'Updated reviewer'); await clickText('Save profile'); await waitFor('document.body.innerText.includes("Profile saved.")'); pass('signup and profile update in browser');
-  await navigate('/basket', '!!document.querySelector(".basket-add select")');
-  await clickText('Add product'); await clickText('Save to account'); await waitFor('document.body.innerText.includes("Basket saved to your account")');
-  await command('Page.reload'); await waitFor('!!document.querySelector(".basket-add select")');
+  await navigate('/basket', '!!document.querySelector(".basket-search input")');
+  await fill('.basket-search input', 'rice'); await waitFor('!!document.querySelector(".basket-search-results button")');
+  await evaluate('document.querySelector(".basket-search-results button").click()');
+  await clickText('Save to account'); await waitFor('document.body.innerText.includes("Basket saved to your account")');
+  await command('Page.reload'); await waitFor('!!document.querySelector(".basket-search input")');
   assert.equal(await evaluate('document.querySelectorAll(".basket-item").length'), 0);
   await clickText('Load saved basket'); await waitFor('document.body.innerText.includes("Replace this draft")'); await clickText('Replace draft');
   assert.equal(await evaluate('document.querySelectorAll(".basket-item").length'), 1); pass('explicit saved basket load/save and reload persistence');
