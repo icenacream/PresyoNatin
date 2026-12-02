@@ -28,7 +28,7 @@ export function AdminProductGrid({ products, onEdit }) {
         <span className="admin-product-status">{product.active ? 'Active' : 'Inactive'}</span>
         <p className="admin-product-id">ID: {product.id}</p>
         <div className="catalog-card__footer">
-          <button className="button" type="button" onClick={() => onEdit(product)}>Edit {product.name}</button>
+          <button className="button" type="button" onClick={() => onEdit(product)}>Edit</button>
         </div>
       </article>)}
     </div>
