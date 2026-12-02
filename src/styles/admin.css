@@ -7,6 +7,13 @@
 .admin-report dd { margin: 0; overflow-wrap: anywhere; }
 .admin-page .catalog-card { overflow-wrap: anywhere; }
 .admin-editor { margin-block: 1.5rem; }
+.admin-products { margin-block: 1.5rem; }
+.admin-product-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
+.admin-product-filters [aria-pressed="true"] { font-weight: 750; }
+.admin-product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+.admin-product-card h2 { margin-bottom: .75rem; font-size: 1.4rem; }
+.admin-product-status { align-self: flex-start; padding: .35rem .65rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--inset); color: var(--text); font-size: .875rem; font-weight: 600; }
+.admin-product-id { margin-block: 1rem; color: var(--muted); font-size: .875rem; }
 .admin-page .submission-list { margin-top: 1.5rem; }
 @media (max-width: 390px) { .admin-report dl { grid-template-columns: 1fr; } .admin-report dd { margin-bottom: .6rem; } }
 

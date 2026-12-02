@@ -176,6 +176,35 @@ p {
   color: #263720;
 }
 
+/* Only explicitly marked text actions receive the light button appearance. */
+.text-link--button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: .5rem .9rem;
+  border: 1px solid #b9b0a1;
+  border-radius: .5rem;
+  background: var(--surface);
+  color: var(--accent-dark);
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.text-link--button:hover {
+  border-color: var(--accent);
+  background: #f1ebe0;
+  color: var(--accent-dark);
+  text-decoration: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -52,7 +52,7 @@ export function ProductsPage() {
                   {options.markets.map((market) => <option key={market.id} value={market.id}>{market.name} — {marketLocation(market)}</option>)}
                 </select>
                 <button className="button button--primary" type="submit">Apply filters</button>
-                <Link className="text-link" to="/products">Clear filters</Link>
+                <Link className="text-link text-link--button" to="/products">Clear filters</Link>
               </form>
             </details>
           </aside>
@@ -72,7 +72,7 @@ export function ProductsPage() {
                       {product.selectedMarketReport
                         ? <PriceObservation report={product.selectedMarketReport} unit={productUnit(product)} compact />
                         : <span>{product.marketCount} {product.marketCount === 1 ? 'market' : 'markets'} with an approved report</span>}
-                      <Link className="text-link" to={`/products/${product.id}`}>Compare markets</Link>
+                      <Link className="text-link text-link--button" to={`/products/${product.id}`}>Compare markets</Link>
                     </div>
                   </article>
                 ))}

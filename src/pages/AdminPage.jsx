@@ -7,9 +7,10 @@ import { AccountGate } from '../components/AccountGate.jsx';
 import { CatalogStatus } from '../components/CatalogStatus.jsx';
 import { FormField } from '../components/FormField.jsx';
 import { getAdminCounts, getAdminReports, getAdminCatalog, reviewReport, saveCatalogRecord } from '../services/adminService.js';
-import { formatPeso, productUnit } from '../utils/format.js';
+import { formatPeso } from '../utils/format.js';
 import { accountErrorMessage } from '../utils/accountErrors.js';
 import { AdminSidebar } from '../components/AdminSidebar.jsx';
+import { AdminProductGrid } from '../components/AdminProductGrid.jsx';
 import { AccountPage } from './AccountPage.jsx';
 import { ProfileHeading } from '../components/ProfileSettings.jsx';
 
@@ -83,7 +84,13 @@ function Catalog({ kind }) {
     {message && <p role="status" className="form-notice">{message}</p>}
     <div className="account-links"><button className="button button--primary" onClick={() => { setEditing({}); setMessage(''); }}>Add {kind === 'products' ? 'product' : 'market'}</button><button className="button" onClick={() => { setCursor(null); request.retry(); }}>Refresh from first page</button></div>
     {editing && <CatalogForm key={editing.id || 'new'} kind={kind} existing={editing.id ? editing : null} onCancel={() => setEditing(null)} onSaved={() => { setEditing(null); setMessage('Catalog record saved.'); request.retry(); }} />}
-    <CatalogStatus request={request}>{(page) => <><div className="submission-list">{page.items.map((item) => <article key={item.id} className="catalog-card"><h2>{item.name}</h2><p>{kind === 'products' ? `${item.variety} ${item.brand || ''} - ${productUnit(item)}` : `${item.cityMunicipality}, ${item.province}`}</p><p>Status: {item.active ? 'Active' : 'Inactive'}</p><p>ID: {item.id}</p><button className="button" onClick={() => { setEditing(item); setMessage(''); }}>Edit {item.name}</button></article>)}</div>{!page.items.length && <p>No records on this page.</p>}{page.hasMore && <button className="button" onClick={() => setCursor(page.cursor)}>Next 20 records</button>}</>}</CatalogStatus>
+    <CatalogStatus request={request}>{(page) => <>
+      {kind === 'products' ? <AdminProductGrid products={page.items} onEdit={(item) => { setEditing(item); setMessage(''); }} /> : <>
+        <div className="submission-list">{page.items.map((item) => <article key={item.id} className="catalog-card"><h2>{item.name}</h2><p>{item.cityMunicipality}, {item.province}</p><p>Status: {item.active ? 'Active' : 'Inactive'}</p><p>ID: {item.id}</p><button className="button" onClick={() => { setEditing(item); setMessage(''); }}>Edit {item.name}</button></article>)}</div>
+        {!page.items.length && <p>No records on this page.</p>}
+      </>}
+      {page.hasMore && <button className="button" onClick={() => setCursor(page.cursor)}>Next 20 records</button>}
+    </>}</CatalogStatus>
   </>;
 }
 
