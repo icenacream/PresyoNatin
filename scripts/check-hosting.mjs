@@ -1,7 +1,7 @@
 ﻿import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const base = 'http://127.0.0.1:5000';
-const expected = await readFile('dist/index.html', 'utf8');
+const expected = await readFile('client/dist/index.html', 'utf8');
 for (const route of ['/', '/products/rice-well-milled-1kg', '/basket', '/sign-in', '/admin/reports', '/missing-page']) {
   const response = await fetch(base + route);
   assert.equal(response.status, 200);

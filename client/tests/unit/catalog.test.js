@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getHomePriceOverview, getProductComparison, getRecentUpdates, searchProducts } from '../src/services/catalogService.js';
-import { demoMarkets, demoPriceReports, demoProducts } from '../src/fixtures/demoCatalog.js';
-import { isStaleReport, latestApprovedByPair, reportAgeDays } from '../src/utils/reportSelection.js';
+import { getHomePriceOverview, getProductComparison, getRecentUpdates, searchProducts } from '../../src/services/catalogService.js';
+import { demoMarkets, demoPriceReports, demoProducts } from '../../src/fixtures/demoCatalog.js';
+import { isStaleReport, latestApprovedByPair, reportAgeDays } from '../../src/utils/reportSelection.js';
 
 test('public comparison excludes pending and rejected demo reports', async () => {
   const rows = await getProductComparison('rice-well-milled-1kg');

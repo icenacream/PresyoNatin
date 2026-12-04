@@ -9,7 +9,7 @@ import { FormField } from '../components/FormField.jsx';
 import { getAdminCounts, getAdminReports, getAdminCatalog, reviewReport, saveCatalogRecord } from '../services/adminService.js';
 import { formatPeso } from '../utils/format.js';
 import { accountErrorMessage } from '../utils/accountErrors.js';
-import { AdminSidebar } from '../components/AdminSidebar.jsx';
+import { AdminSidebar } from '../layouts/AdminSidebar.jsx';
 import { AdminProductGrid } from '../components/AdminProductGrid.jsx';
 import { AccountPage } from './AccountPage.jsx';
 import { ProfileHeading } from '../components/ProfileSettings.jsx';

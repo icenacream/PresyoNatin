@@ -1,6 +1,6 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateBasketDraft, decodeSavedBasket } from '../src/utils/savedBasket.js';
+import { validateBasketDraft, decodeSavedBasket } from '../../src/utils/savedBasket.js';
 
 test('saved basket validation bounds quantities, IDs, distinct items and market selection', () => {
   const valid = { items: [{ productId: 'rice', quantity: 2 }], marketIds: ['market'] };

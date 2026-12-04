@@ -6,12 +6,12 @@ import { createServer } from 'vite';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, setDoc, Timestamp } from 'firebase/firestore';
 import { demoProducts, demoMarkets, demoPriceReports } from '../src/fixtures/demoCatalog.js';
-import { setEmulatorAdmin } from './emulator-admin-helper.mjs';
+import { setEmulatorAdmin } from '../../server/scripts/emulator-admin-helper.mjs';
 
 Object.assign(process.env, { VITE_AUTH_EMULATOR_PORT: '9199', VITE_FIRESTORE_EMULATOR_PORT: '8180', VITE_DATA_MODE: 'live', VITE_USE_EMULATORS: 'true', VITE_FIREBASE_PROJECT_ID: 'demo-presyonatin-tests', VITE_FIREBASE_API_KEY: 'local-emulator-only', VITE_FIREBASE_AUTH_DOMAIN: 'demo-presyonatin-tests.firebaseapp.com', VITE_FIREBASE_APP_ID: 'local-test' });
 await mkdir('.qa', { recursive: true });
 const environment = await initializeTestEnvironment({ projectId: 'demo-presyonatin-tests', firestore: { host: '127.0.0.1', port: 8180, rules: await readFile('firestore.rules', 'utf8') } });
-const server = await createServer({ envDir: false, server: { host: '127.0.0.1', port: 5175, strictPort: true } });
+const server = await createServer({ configFile: 'client/vite.config.js', envDir: false, server: { host: '127.0.0.1', port: 5175, strictPort: true } });
 let browser;
 let socket;
 const browserErrors = [];

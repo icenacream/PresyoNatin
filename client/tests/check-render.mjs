@@ -3,7 +3,7 @@ import { renderToReadableStream } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { createServer } from 'vite';
 
-const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
+const server = await createServer({ configFile: 'client/vite.config.js', server: { middlewareMode: true }, appType: 'custom' });
 try {
   const { App } = await server.ssrLoadModule('/src/App.jsx');
   for (const path of ['/', '/products', '/products/rice-well-milled-1kg', '/markets', '/markets/demo-north', '/about', '/basket', '/sign-in', '/create-account', '/reset-password', '/profile', '/submit', '/my-submissions', '/admin', '/admin/reports', '/admin/products', '/admin/markets']) {

@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { BrandLogo } from './BrandLogo.jsx';
+import { BrandLogo } from '../components/BrandLogo.jsx';
 
 const footerGroups = [
   { title: 'Product', links: [['Browse products', '/products'], ['Explore markets', '/markets'], ['Compare my basket', '/basket']] },

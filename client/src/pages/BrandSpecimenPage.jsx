@@ -1,5 +1,5 @@
 import { Icon } from '@iconify/react';
-import { brandIcons } from '../icons/brandIcons.js';
+import { brandIcons } from '../assets/icons/brandIcons.js';
 
 export function BrandSpecimenPage() {
   return (

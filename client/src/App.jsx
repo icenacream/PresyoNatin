@@ -8,8 +8,8 @@ import { Route, Routes, Link, useLocation } from 'react-router';
 import { DemoNotice } from './components/DemoNotice.jsx';
 const AdminPage = lazy(() => import('./pages/AdminPage.jsx').then((module) => ({ default: module.AdminPage })));
 import './styles/admin.css';
-import { SiteFooter } from './components/SiteFooter.jsx';
-import { SiteHeader } from './components/SiteHeader.jsx';
+import { SiteFooter } from './layouts/SiteFooter.jsx';
+import { SiteHeader } from './layouts/SiteHeader.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 const BrandSpecimenPage = import.meta.env.DEV
   ? lazy(() => import('./pages/BrandSpecimenPage.jsx').then((module) => ({ default: module.BrandSpecimenPage })))

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import { Icon } from '@iconify/react';
-import { controlIcons } from '../icons/controlIcons.js';
-import { BrandLogo } from './BrandLogo.jsx';
+import { controlIcons } from '../assets/icons/controlIcons.js';
+import { BrandLogo } from '../components/BrandLogo.jsx';
 
 const links = [
   ['overview', '/admin', 'Overview'],

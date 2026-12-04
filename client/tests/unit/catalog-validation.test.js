@@ -1,6 +1,6 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateCatalogRecord } from '../src/utils/catalogValidation.js';
+import { validateCatalogRecord } from '../../src/utils/catalogValidation.js';
 
 test('catalog validation rejects invalid package quantities and oversized keyword input', () => {
   const product = { name: 'Oil', category: 'Pantry', variety: 'Palm', brand: '', packageQuantity: '1', packageUnit: 'L', keywords: 'oil', active: true };

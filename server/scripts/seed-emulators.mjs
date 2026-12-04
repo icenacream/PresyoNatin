@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, setDoc, Timestamp } from 'firebase/firestore';
-import { demoProducts, demoMarkets, demoPriceReports } from '../src/fixtures/demoCatalog.js';
+import { demoProducts, demoMarkets, demoPriceReports } from '../../client/src/fixtures/demoCatalog.js';
 
 // Hard-coded loopback and demo project: this script must never seed a real project.
 const environment = await initializeTestEnvironment({ projectId: 'demo-presyonatin', firestore: { host: '127.0.0.1', port: 8080, rules: readFileSync('firestore.rules', 'utf8') } });

@@ -11,7 +11,7 @@ Object.assign(process.env, {
   VITE_FIREBASE_API_KEY: 'local-emulator-only', VITE_FIREBASE_AUTH_DOMAIN: 'demo-presyonatin-tests.firebaseapp.com', VITE_FIREBASE_APP_ID: 'local-test',
 });
 const environment = await initializeTestEnvironment({ projectId: 'demo-presyonatin-tests', firestore: { host: '127.0.0.1', port: 8180, rules: readFileSync('firestore.rules', 'utf8') } });
-const server = await createServer({ envDir: false, server: { middlewareMode: true }, appType: 'custom' });
+const server = await createServer({ configFile: 'client/vite.config.js', envDir: false, server: { middlewareMode: true }, appType: 'custom' });
 let client;
 try {
   await environment.clearFirestore();

@@ -2,8 +2,8 @@ import { useAccount } from '../hooks/useAccount.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router';
 import { Icon } from '@iconify/react';
-import { controlIcons } from '../icons/controlIcons.js';
-import { BrandLogo } from './BrandLogo.jsx';
+import { controlIcons } from '../assets/icons/controlIcons.js';
+import { BrandLogo } from '../components/BrandLogo.jsx';
 
 const primaryLinks = [
   { to: '/', label: 'Home', end: true },

@@ -2,8 +2,8 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
-const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const iconDirectory = resolve(projectRoot, 'src/icons');
+const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const iconDirectory = resolve(projectRoot, 'client/src/assets/icons');
 
 const requestedBrands = {
   NASA: 'nasa',

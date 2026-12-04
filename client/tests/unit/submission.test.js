@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePriceCentavos, validateSubmission } from '../src/utils/submissionValidation.js';
+import { parsePriceCentavos, validateSubmission } from '../../src/utils/submissionValidation.js';
 
 test('peso input stays exact and rejects invalid or out-of-range values', () => {
   for (const [input, expected] of [['0.01', 1], ['52.50', 5250], ['1.1', 110], ['100000.00', 10000000]]) assert.equal(parsePriceCentavos(input), expected);

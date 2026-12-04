@@ -1,11 +1,12 @@
 # Dependencies and generated output
-/node_modules/
-/dist/
-/coverage/
+node_modules/
+dist/
+coverage/
+.vite/
 /.npm-cache/
 /.local-tools/
 /.qa/
-/.firebase/
+.firebase/
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
@@ -21,15 +22,24 @@ npm-debug.log*
 /backups/
 
 # Local environment values; keep placeholder examples
-/.env*
-!/.env.example
-!/.env.emulator.example
+.env*
+!.env.example
+!.env.emulator.example
 
 # Credential files if accidentally placed under this project
 **/service-account*.json
+**/serviceAccount*.json
 **/*-firebase-adminsdk-*.json
+**/credentials*.json
+**/secrets/
 **/*.pem
 **/*.p12
+**/*.key
+**/*.pfx
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
 
 # Local documentation and agent instructions
 /AGENTS.md
